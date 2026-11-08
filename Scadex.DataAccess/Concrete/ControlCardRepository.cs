@@ -13,7 +13,7 @@ public class ControlCardRepository : RepositoryBase<ControlCard, AppDbContext>, 
     {
     }
 
-    public Task<ControlCard?> GetActiveForAutomationAsync(Guid automationId, bool tracking = false, CancellationToken cancellationToken = default)
+    public Task<ControlCard?> GetByAutomationAsync(Guid automationId, bool tracking = false, CancellationToken cancellationToken = default)
     {
         var query = _context.ControlCards.Where(c =>
             c.Device!.AutomationId == automationId &&

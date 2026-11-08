@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Controller, useForm, useWatch, type Control, type UseFormRegisterReturn } from 'react-hook-form';
+import { Controller, useForm, type UseFormRegisterReturn } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { KeyRoundIcon, PencilIcon, PlusIcon, ShieldIcon } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -14,10 +14,7 @@ import { Switch } from '@/components/ui/switch';
 import { ActiveBadge, DataTable, type DataTableColumn } from '@/components/custom/data-table';
 import { handleFormApiError } from '@/lib/axios-helper';
 import { useCurrentUser } from '@/lib/auth-session';
-import { effectivePermissionIds, groupByCategory, permissionCategoryLabel } from '@/lib/permissions';
-import type { PermissionDto } from '@/models/permission';
 import type { RoleDto } from '@/models/role';
-import type { RolePermissionMatrixItem } from '@/models/rolePermission';
 import {
   userCreateRequestSchema,
   userPasswordChangeSchema,
@@ -28,7 +25,7 @@ import {
   type UserUpdateRequest
 } from '@/models/user';
 import { useCompanies } from '@/hooks/use-companies';
-import { RELOGIN_NOTICE, usePermissionMatrix, usePermissions, useRoles } from '@/hooks/use-roles';
+import { RELOGIN_NOTICE, useRoles } from '@/hooks/use-roles';
 import { useChangeUserPassword, useCreateUser, useSyncUserRoles, useUpdateUser, useUserRoles, useUsers } from '@/hooks/use-users';
 
 /**
@@ -421,9 +418,6 @@ function UserPasswordDialog({ user, onClose }: { user: UserDetailDto; onClose: (
 function UserRolesDialog({ user, onClose }: { user: UserDetailDto; onClose: () => void }) {
   const roles = useRoles();
   const assigned = useUserRoles(user.id);
-  // Önizleme kaynakları — yüklenemezlerse atama yine yapılabilir, yalnızca önizleme görünmez.
-  const matrix = usePermissionMatrix();
-  const permissions = usePermissions();
   const loadError = roles.error ?? assigned.error;
 
   return (
@@ -439,14 +433,7 @@ function UserRolesDialog({ user, onClose }: { user: UserDetailDto; onClose: () =
           {/* Form ancak iki kaynak da gelince mount edilir: varsayılan değerler veriden
               okunur, sonradan `reset` gerekmez. */}
           {roles.data && assigned.data ? (
-            <UserRolesForm
-              userId={user.id}
-              roles={roles.data}
-              assigned={assigned.data}
-              matrix={matrix.data}
-              permissions={permissions.data}
-              onClose={onClose}
-            />
+            <UserRolesForm userId={user.id} roles={roles.data} assigned={assigned.data} onClose={onClose} />
           ) : loadError ? (
             <p className='p-4 text-sm text-destructive'>{loadError.message}</p>
           ) : (
@@ -466,15 +453,11 @@ function UserRolesForm({
   userId,
   roles,
   assigned,
-  matrix,
-  permissions,
   onClose
 }: {
   userId: string;
   roles: RoleDto[];
   assigned: string[];
-  matrix: RolePermissionMatrixItem[] | undefined;
-  permissions: PermissionDto[] | undefined;
   onClose: () => void;
 }) {
   // Identity rol adlarını büyük/küçük harfe duyarsız eşler; sunucu da öyle karşılaştırıyor.
@@ -537,8 +520,6 @@ function UserRolesForm({
         />
 
         {errors.roleNames && <FieldError>{errors.roleNames.message}</FieldError>}
-
-        {matrix && permissions && <EffectivePermissionsPreview control={form.control} roles={roles} matrix={matrix} permissions={permissions} />}
       </div>
 
       <DialogFooter className='mx-0 mb-0'>
@@ -550,49 +531,5 @@ function UserRolesForm({
         </Button>
       </DialogFooter>
     </form>
-  );
-}
-
-/**
- * Seçili rollerin verdiği izinlerin canlı önizlemesi. Pasif rol izin vermez (sunucudaki kuralın aynası, `effectivePermissionIds`).
- * `useWatch` — `form.watch()` DEĞİL: React Compiler onu memoize edemiyor.
- */
-function EffectivePermissionsPreview({
-  control,
-  roles,
-  matrix,
-  permissions
-}: {
-  control: Control<{ roleNames: string[] }>;
-  roles: RoleDto[];
-  matrix: RolePermissionMatrixItem[];
-  permissions: PermissionDto[];
-}) {
-  const roleNames = useWatch({ control, name: 'roleNames' });
-  const granted = effectivePermissionIds(roleNames, roles, matrix);
-  const groups = groupByCategory(permissions.filter(permission => granted.has(permission.id)));
-
-  return (
-    <div className='mt-2 rounded-lg border bg-muted/40 p-3'>
-      <p className='text-sm font-medium'>Etkin izinler ({granted.size})</p>
-      {groups.length === 0 ? (
-        <p className='mt-1 text-sm text-muted-foreground'>Seçili rollerle bu kullanıcı hiçbir izne sahip olmaz; yalnızca giriş isteyen ekranları görür.</p>
-      ) : (
-        <div className='mt-2 flex flex-col gap-2'>
-          {groups.map(([category, items]) => (
-            <div key={category} className='flex flex-col gap-1'>
-              <p className='text-xs font-medium tracking-wide text-muted-foreground uppercase'>{permissionCategoryLabel(category)}</p>
-              <div className='flex flex-wrap gap-1'>
-                {items.map(permission => (
-                  <Badge key={permission.id} variant='outline' title={permission.code}>
-                    {permission.displayName}
-                  </Badge>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
   );
 }

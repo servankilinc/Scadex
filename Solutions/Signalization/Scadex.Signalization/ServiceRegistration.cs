@@ -94,7 +94,7 @@ public static class ServiceRegistration
         {
             opt.UseSqlServer(connectionString, sql => sql.MigrationsHistoryTable("__EFMigrationsHistory", SignalizationDbContext.Schema))
                .AddInterceptors(serviceProvider.GetRequiredService<AuditInterceptor>())
-               .AddInterceptors(serviceProvider.GetRequiredService<EntityLifecycleInterceptor>())
+               .AddInterceptors(serviceProvider.GetRequiredService<LifecycleInterceptor>())
                .AddInterceptors(serviceProvider.GetRequiredService<OperatorSessionRealtimeInterceptor>());
         });
         #endregion

@@ -65,7 +65,7 @@ public static class ServiceRegistration
             opt.UseSqlServer(connectionString, sql => sql.MigrationsHistoryTable("__EFMigrationsHistory", CameraManagementDbContext.Schema))
                // CameraCaptureSetting IAuditableEntity'dir (CreatedBy / UpdatedBy...).
                .AddInterceptors(serviceProvider.GetRequiredService<AuditInterceptor>())
-               .AddInterceptors(serviceProvider.GetRequiredService<EntityLifecycleInterceptor>()));
+               .AddInterceptors(serviceProvider.GetRequiredService<LifecycleInterceptor>()));
         #endregion
 
         // Cekirdegin AddAutoMapper kaydina EKLENIR (AutoMapper 13+ yapilandirmayi birlestirir); IMapper tektir.

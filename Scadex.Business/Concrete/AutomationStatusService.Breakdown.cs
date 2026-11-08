@@ -23,7 +23,7 @@ public partial class AutomationStatusService
         if (automation == null)
             return Result<AutomationStatusBreakdownDto>.NotFound(message: "Otomasyon bulunamadı.");
 
-        var card = await _unitOfWork.ControlCards.GetActiveForAutomationAsync(automationId, cancellationToken: cancellationToken);
+        var card = await _unitOfWork.ControlCards.GetByAutomationAsync(automationId, cancellationToken: cancellationToken);
 
         // Hesaplamanın gördüğü kümenin TAMAMI: durumu dolu her aktif cihaz katkı verir; durumu henüz boş olsa da kontrol modülü
         // ve izlenen cihaz listelenir — "neden Bilinmiyor" sorusunun cevabı onlardır.

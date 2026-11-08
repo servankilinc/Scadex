@@ -48,7 +48,7 @@ public class CardReadService : ICardReadService
         );
         if (automation == null || !automation.IsActive)
             return Result.NotFound(description: "Otomasyon bulunamadi veya pasif durumda");
-        var card = await _unitOfWork.ControlCards.GetActiveForAutomationAsync(automation.Id, cancellationToken: cancellationToken);
+        var card = await _unitOfWork.ControlCards.GetByAutomationAsync(automation.Id, cancellationToken: cancellationToken);
         if (card == null)
             return Result.Failure($"Bu otomasyonda({automation.Id}) kontrol kartı yok.");
         if (!card.ScadaIsEnabled)

@@ -1,6 +1,6 @@
 import http from '@/lib/axios-helper';
 import type { RoleCreateRequest, RoleDto, RoleMemberDto, RoleUpdateRequest } from '@/models/role';
-import type { RolePermissionDto, RolePermissionMatrixItem } from '@/models/rolePermission';
+import type { RolePermissionDto } from '@/models/rolePermission';
 
 const ROLE_ROUTE = '/api/Role';
 const ROLE_PERMISSION_ROUTE = '/api/RolePermission';
@@ -39,11 +39,6 @@ export async function getRolePermissions(roleId: string): Promise<RolePermission
  */
 export async function syncRolePermissions(roleId: string, permissionIds: number[]): Promise<void> {
   return http.put(`${ROLE_PERMISSION_ROUTE}/role/${roleId}/sync`, permissionIds);
-}
-
-/** Her rol (pasif ve izinsizler dahil) × izin kimlikleri. */
-export async function getPermissionMatrix(): Promise<RolePermissionMatrixItem[]> {
-  return http.get<RolePermissionMatrixItem[]>(`${ROLE_PERMISSION_ROUTE}/matrix`);
 }
 
 /** Role atanmış kullanıcılar (pasifler dahil), ada göre sıralı. */

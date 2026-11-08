@@ -9,11 +9,11 @@ using Scadex.Core.Utils.Pagination;
 using Scadex.Core.Utils.ResultPattern;
 using Scadex.Core.Utils.Validation;
 using Scadex.DataAccess.UoW;
-using Scadex.Model;
 using Scadex.Model.Dtos.ChannelEvent.Queries;
 using Scadex.Model.Entities;
 using Scadex.Model.Realtime.Events;
 using Scadex.Model.Realtime.Notifications;
+using Scadex.Model.Scada;
 using Scadex.Model.Scada.Commands;
 using ChannelChangeSource = Scadex.Model.Enums.EntityEnums.ChannelChangeSource;
 using DeviceStatus = Scadex.Model.Enums.EntityEnums.DeviceStatus;
@@ -61,7 +61,7 @@ public partial class ChannelEventService : IChannelEventService
         if (!automationExists)
             return Result<PaginationResponse<ChannelEventDto>>.NotFound(description: "Otomasyon bulunamadi");
 
-        var page = await _unitOfWork.ChannelEvents.GetPagedAsync(
+        var page = await _unitOfWork.ChannelEvents.GetReport(
             _mapper.ConfigurationProvider,
             request.AutomationId,
             request.IoChannelId,
@@ -83,7 +83,7 @@ public partial class ChannelEventService : IChannelEventService
 
 
         // 2) Ayrıştırma kontrolü
-        if (!ScadaPinAddress.CheckAndParsePin(request.Type, out var direction))
+        if (!ScadaPinHelpers.CheckAndParsePin(request.Type, out var direction))
             return Result.Failure("Gecersiz tip", "Invalid signal type");
 
         // 3) Otomasyon, isteği gönderen kontrol kartının kimliğinden gelir (DeviceId/MAC header'ı, controller); burada yalnızca durumu denetlenir.
@@ -95,7 +95,7 @@ public partial class ChannelEventService : IChannelEventService
         );
         if (automation == null)
             return Result.NotFound(description: "Otomasyon bulunamadi veya pasif durumda");
-        var card = await _unitOfWork.ControlCards.GetActiveForAutomationAsync(automation.Id, tracking: true, cancellationToken);
+        var card = await _unitOfWork.ControlCards.GetByAutomationAsync(automation.Id, tracking: true, cancellationToken);
         if (card == null)
             return Result.Failure($"Bu otomasyonda({automation.Id}) kontrol kartı yok.");
         if (!card.ScadaIsEnabled)
@@ -120,7 +120,7 @@ public partial class ChannelEventService : IChannelEventService
         );
         if (channel == null)
         {
-            _logger.LogWarning($"Otomasyon {automation.Id}: {ScadaPinAddress.Format(direction, request.ChannelNumber)} pini tanimsiz (ya da devre disi); telemetri atlandi.");
+            _logger.LogWarning($"Otomasyon {automation.Id}: {ScadaPinHelpers.Format(direction, request.ChannelNumber)} pini tanimsiz (ya da devre disi); telemetri atlandi.");
             await PublishAutomationHeartbeatAsync(automation, card, cancellationToken);
             return Result.Success();
         }
@@ -225,7 +225,7 @@ public partial class ChannelEventService : IChannelEventService
 
             if (isOutputDrift)
                 _logger.LogWarning("Otomasyon {AutomationId}: {Address} çıkışı kayıtlı değerden farklı — Scadex {Previous}, kart {Value} bildirdi",
-                    automationId, ScadaPinAddress.Format(channel.Direction, channel.ChannelNumber), previousValue ?? "bilinmiyor", value);
+                    automationId, ScadaPinHelpers.Format(channel.Direction, channel.ChannelNumber), previousValue ?? "bilinmiyor", value);
         }
 
         // Değişiklikler kalıcı olarak yazılır

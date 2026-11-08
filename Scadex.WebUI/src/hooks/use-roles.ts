@@ -4,7 +4,6 @@ import { getPermissionList } from '@/api/permission';
 import {
   addRoleMember,
   createRole,
-  getPermissionMatrix,
   getRoleList,
   getRoleMembers,
   getRolePermissions,
@@ -45,14 +44,6 @@ export function usePermissions() {
   });
 }
 
-/** Her rol × izin kimlikleri — kullanıcı Roller dialogundaki "etkin izinler" önizlemesi. */
-export function usePermissionMatrix() {
-  return useQuery({
-    queryKey: roleKeys.matrix(),
-    queryFn: getPermissionMatrix
-  });
-}
-
 /** Üyeler dialogunun kaynağı. `roleId` null iken istek atılmaz. */
 export function useRoleMembers(roleId: string | null) {
   return useQuery({
@@ -63,7 +54,7 @@ export function useRoleMembers(roleId: string | null) {
 }
 
 /**
- * Rol-izin ve rol-üye yazımları rol listesini (kullanıcı sayısı), matrisi ve kullanıcı listesini (roller sütunu) birlikte
+ * Rol-izin ve rol-üye yazımları rol listesini (kullanıcı sayısı), rolün izinlerini ve kullanıcı listesini (roller sütunu) birlikte
  * etkiler; hepsi tazelenir.
  */
 function useInvalidateAuthorization() {

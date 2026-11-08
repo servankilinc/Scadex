@@ -7,7 +7,7 @@ using Scadex.Core.Utils.BaseRequestModels;
 
 namespace Scadex.WebAPI.Controllers;
 
-/// <summary> İzin listesi (seed'le gelir, salt okunur) — rol izin matrisi ekranı okur. </summary>
+/// <summary> İzin listesi (seed'le gelir, salt okunur) — Roller → İzinler penceresi okur. </summary>
 [EnableRateLimiting(RateLimiterKey.Default)]
 public class PermissionController : BaseController
 {

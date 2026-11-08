@@ -258,7 +258,7 @@ public partial class AutomationStatusService : IAutomationStatusService
     private async Task PublishAutomationChangeAsync(Automation automation, CancellationToken cancellationToken)
     {
         // Son ingest kartın alanıdır (2026-11-04); durum değişimi seyrek olduğu için ek sorgu sorun değil.
-        var card = await _unitOfWork.ControlCards.GetActiveForAutomationAsync(automation.Id, cancellationToken: cancellationToken);
+        var card = await _unitOfWork.ControlCards.GetByAutomationAsync(automation.Id, cancellationToken: cancellationToken);
         var change = new AutomationStatusChangeNotify
         {
             AutomationId = automation.Id,

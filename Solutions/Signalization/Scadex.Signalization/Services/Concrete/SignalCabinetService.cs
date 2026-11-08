@@ -3,7 +3,7 @@ using Scadex.Business.Abstract;
 using Scadex.Core.Utils.ResultPattern;
 using Scadex.Core.Utils.Validation;
 using Scadex.DataAccess.UoW;
-using Scadex.Model;
+using Scadex.Model.Scada;
 using Scadex.Signalization.DataAccess;
 using Scadex.Signalization.Model.Dtos.Config.Queries;
 using Scadex.Signalization.Model.Entities;
@@ -128,7 +128,7 @@ public partial class SignalCabinetService : ISignalCabinetService
         {
             Id = id,
             ChannelNumber = number,
-            Address = ScadaPinAddress.Format(direction, number),
+            Address = ScadaPinHelpers.Format(direction, number),
             ChannelName = name,
             DeviceName = deviceName,
             WiredDeviceName = wiredNames.GetValueOrDefault(id),

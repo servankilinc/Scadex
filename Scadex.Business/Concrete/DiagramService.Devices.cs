@@ -1,10 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using Scadex.Core.Utils;
 using Scadex.Core.Utils.ResultPattern;
-using Scadex.Model;
 using Scadex.Model.Dtos.Diagram.Commands;
 using Scadex.Model.Dtos.Diagram.Queries;
 using Scadex.Model.Entities;
+using Scadex.Model.Scada;
 using static Scadex.Model.Enums.EntityEnums;
 using DeviceType = Scadex.Model.Enums.EntityEnums.DeviceType;
 
@@ -219,7 +219,7 @@ public partial class DiagramService
 
         foreach (var row in rows.Where(r => addresses.Contains((r.Direction, r.ChannelNumber))))
         {
-            var label = ScadaPinAddress.Format(row.Direction, row.ChannelNumber);
+            var label = ScadaPinHelpers.Format(row.Direction, row.ChannelNumber);
             AddError(errors, "IoChannels",
                 $"{label} bu otomasyonda zaten kullaniliyor ({row.DeviceName}). Otomasyon tek bir kontrol kartidir; kanal adresleri otomasyon genelinde benzersizdir.");
         }

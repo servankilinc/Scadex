@@ -10,10 +10,10 @@ namespace Scadex.DataAccess.Interceptors;
 /// 2. (IActivatableEntity): Throws exception on Delete (must use IsActive = false instead).
 /// 3. (ISoftDeletableEntity): Converts physical deletes into soft deletes.
 /// </summary>
-public sealed class EntityLifecycleInterceptor : SaveChangesInterceptor
+public sealed class LifecycleInterceptor : SaveChangesInterceptor
 {
     private readonly IHttpContextManager _httpContextManager;
-    public EntityLifecycleInterceptor(IHttpContextManager httpContextManager) => _httpContextManager = httpContextManager;
+    public LifecycleInterceptor(IHttpContextManager httpContextManager) => _httpContextManager = httpContextManager;
 
     #region SYNC VERSION
     public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)

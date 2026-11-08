@@ -1,9 +1,9 @@
 using Scadex.Model.Enums;
 
-namespace Scadex.Model;
+namespace Scadex.Model.Scada;
 
 /// <summary>  Kartin nokta dili — cerceve basligi ('I'/'A'/'O') ile bizim <see cref="EntityEnums.PinDirection"/>'imiz arasindaki ceviri. </summary>
-public readonly record struct ScadaPinAddress(EntityEnums.PinDirection Direction, int ChannelNumber)
+public readonly record struct ScadaPinHelpers(EntityEnums.PinDirection Direction, int ChannelNumber)
 {
     public static bool CheckAndParsePin(string? type, out EntityEnums.PinDirection direction)
     {

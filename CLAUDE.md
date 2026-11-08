@@ -369,8 +369,9 @@ Bunlar tek bir dosyaya bakarak görülemez; gerekçeleri PROJECT_OVERVIEW.md §5
   false` — düğüm düzeyindeki `draggable` tuvalin `nodesDraggable`'ını ezdiği için orada da kapatılır).
   **Yetki yönetimi (2026-10-16):** rol→izin (`RolePermission/role/{id}/sync`) ve
   kullanıcı↔rol (`UserRole/user/{id}/sync`, Roller → Üyeler `UserRole/role/{roleId}/users/{userId}`) yazımları `ManageUsers` ister.
-  **Yetki Matrisi ekranı ve toplu yazma ucu (`PUT RolePermission/matrix`) 2026-10-28'de kaldırıldı** (kullanılmıyordu) — rol izinleri
-  yalnızca Roller → İzinler'den yazılır. `GET RolePermission/matrix` kullanıcı Roller penceresindeki "etkin izinler" önizlemesi için durur.
+  **Yetki Matrisi tümden kaldırıldı** (ekran + `PUT RolePermission/matrix` 2026-10-28; `GET RolePermission/matrix` ve kullanıcı Roller
+  penceresindeki "etkin izinler" önizlemesi 2026-11-06 — kullanılmıyordu, karmaşıklık katıyordu) — rol izinleri yalnızca Roller → İzinler'den
+  yazılır (`PUT RolePermission/role/{id}/sync`, tek rol). Matris ucu/önizlemesi geri eklemeyin.
   **Bilinçli olarak yoktur** (kullanıcı kararı): son yöneticiyi kilitleme koruması (son `ManageUsers` sahibi yetkisiz kalırsa kurtarma
   veritabanından yapılır), yetki yükseltme kısıtı (ManageUsers sahibi kendinde olmayan izni verebilir), yetki denetim tablosu ve
   anında etki — izinler token'a girişte yazılır, değişiklik **bir sonraki girişte** geçerli olur; "zorla oturum kapat" düğmesi web

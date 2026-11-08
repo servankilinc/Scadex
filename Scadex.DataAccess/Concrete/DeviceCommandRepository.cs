@@ -12,7 +12,7 @@ public class DeviceCommandRepository : RepositoryBase<DeviceCommand, AppDbContex
     {
     }
 
-    public async Task<ICollection<DeviceCommand>> GetRecentForDeviceAsync(Guid deviceId, int take, CancellationToken cancellationToken = default)
+    public async Task<ICollection<DeviceCommand>> GetLastCommandsByDeviceAsync(Guid deviceId, int take, CancellationToken cancellationToken = default)
     {
         // Siralama SentAt'e gore: satir zaten ancak gonderim aninda yaziliyor,
         // dolayisiyla bu alan her satirda dolu. Esitlikte Id kirilir ki ayni

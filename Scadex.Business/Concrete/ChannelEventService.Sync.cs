@@ -1,11 +1,11 @@
 using Microsoft.Extensions.Logging;
 using Scadex.Business.Utils.ScadaCommandGateway;
 using Scadex.Core.Utils.ResultPattern;
-using Scadex.Model;
 using Scadex.Model.Realtime.Events;
 using Scadex.Model.Entities;
 using static Scadex.Model.Enums.EntityEnums;
 using Scadex.Model.Scada.Queries;
+using Scadex.Model.Scada;
 
 namespace Scadex.Business.Concrete;
 
@@ -23,7 +23,7 @@ public partial class ChannelEventService
         );
         if (automation == null)
             return Result<ScadaSyncResultDto>.NotFound(description: "Otomasyon bulunamadi veya pasif durumda");
-        var card = await _unitOfWork.ControlCards.GetActiveForAutomationAsync(automation.Id, cancellationToken: cancellationToken);
+        var card = await _unitOfWork.ControlCards.GetByAutomationAsync(automation.Id, cancellationToken: cancellationToken);
         if (card == null)
             return Result<ScadaSyncResultDto>.Failure($"Bu otomasyonda kontrol kartı yok; kart okunamaz", $"automation:{automation.Id}");
         if (!card.ScadaIsEnabled)
@@ -69,7 +69,7 @@ public partial class ChannelEventService
             if (reading.Value == null)
                 continue;
 
-            if (!ScadaPinAddress.CheckAndParsePin(reading.Type, out var direction) ||
+            if (!ScadaPinHelpers.CheckAndParsePin(reading.Type, out var direction) ||
                 !byAddress.TryGetValue((direction, reading.ChannelNumber), out IoChannel? channel))
             {
                 unmatched++;

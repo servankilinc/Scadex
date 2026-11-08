@@ -45,7 +45,7 @@ public partial class DeviceCommandService
 
 
         // 4) SCADA (otomasyonun kontrol kartı) ve kanal ile iletişim için gerekli kontroller
-        var card = await _unitOfWork.ControlCards.GetActiveForAutomationAsync(automation.Id, cancellationToken: cancellationToken);
+        var card = await _unitOfWork.ControlCards.GetByAutomationAsync(automation.Id, cancellationToken: cancellationToken);
         if (card == null)
             return Result<DeviceCommandResultDto>.Failure($"Bu otomasyonda({automation.Id}) kontrol kartı yok; komut gönderilemez");
         if (!card.ScadaIsEnabled)
@@ -227,7 +227,7 @@ public partial class DeviceCommandService
     {
         int MaxHistoryTake = 100;
 
-        var rows = await _unitOfWork.DeviceCommands.GetRecentForDeviceAsync(deviceId, Math.Clamp(take, 1, MaxHistoryTake), cancellationToken);
+        var rows = await _unitOfWork.DeviceCommands.GetLastCommandsByDeviceAsync(deviceId, Math.Clamp(take, 1, MaxHistoryTake), cancellationToken);
 
         ICollection<DeviceCommandResultDto> list = rows
             .Select(devCom => devCom.ToResultDto(devCom.IoChannel?.ChannelNumber, devCom.RequesterUser?.FullName ?? devCom.RequesterUser?.UserName))

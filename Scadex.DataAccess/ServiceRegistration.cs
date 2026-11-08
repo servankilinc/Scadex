@@ -38,12 +38,12 @@ public static class ServiceRegistration
 
         #region DB CONTEXT
         services.AddSingleton<AuditInterceptor>();
-        services.AddSingleton<EntityLifecycleInterceptor>();
+        services.AddSingleton<LifecycleInterceptor>();
         services.AddDbContext<AppDbContext>((serviceProvider, opt) =>
         {
             opt.UseSqlServer(configuration.GetConnectionString("Database"))
                .AddInterceptors(serviceProvider.GetRequiredService<AuditInterceptor>())
-               .AddInterceptors(serviceProvider.GetRequiredService<EntityLifecycleInterceptor>());
+               .AddInterceptors(serviceProvider.GetRequiredService<LifecycleInterceptor>());
         });
         #endregion
 

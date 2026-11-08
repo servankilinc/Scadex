@@ -25,15 +25,6 @@ public class RolePermissionController : BaseController
         var result = await _rolePermissionService.GetByRoleAsync(roleId);
         return ToAction(result);
     }
-
-    /// <summary> Her rol ve izin kimlikleri. Kullanıcı rol dialogundaki "etkin izinler" önizlemesi okur. </summary>
-    [HttpGet("matrix")]
-    [RequirePermission(Permission.ManageUsers)]
-    public async Task<IActionResult> GetMatrix(CancellationToken cancellationToken)
-    {
-        var result = await _rolePermissionService.GetMatrixAsync(cancellationToken);
-        return ToAction(result);
-    }
     #endregion
 
     #region Sync

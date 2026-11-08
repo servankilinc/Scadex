@@ -16,7 +16,7 @@ public class ChannelEventRepository : RepositoryBase<ChannelEvent, AppDbContext>
     {
     }
 
-    public async Task<PaginationResponse<ChannelEventDto>> GetPagedAsync(
+    public async Task<PaginationResponse<ChannelEventDto>> GetReport(
         IConfigurationProvider configurationProvider,
         Guid automationId,
         Guid? ioChannelId,
