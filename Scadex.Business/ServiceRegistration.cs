@@ -2,11 +2,15 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Scadex.Business.Abstract;
 using Scadex.Business.Concrete;
-using Scadex.Business.Utils.CameraProtocolProfile;
+using Scadex.Business.Settings;
+using Scadex.Business.Utils.Auth;
+using Scadex.Business.Utils.CameraProtocolProfile.Abstract;
+using Scadex.Business.Utils.CameraProtocolProfile.Concrete;
 using Scadex.Business.Utils.CameraProtocolProfile.Resolver;
-using Scadex.Business.Utils.MediaGateway;
-using Scadex.Business.Utils.MonitoredAssetService;
-using Scadex.Business.Utils.OutputPolarity;
+using Scadex.Business.Utils.MediaGateway.Abstract;
+using Scadex.Business.Utils.MediaGateway.Concrete;
+using Scadex.Business.Utils.OutputPolarity.Abstract;
+using Scadex.Business.Utils.OutputPolarity.Concrete;
 using Scadex.Business.Utils.ScadaCommandGateway;
 using Scadex.Business.Utils.TokenService;
 
@@ -16,6 +20,10 @@ public static class ServiceRegistration
 {
     public static IServiceCollection AddBusinessServices(this IServiceCollection services, IConfiguration configuration)
     {
+        // Her Permission için aynı adlı policy ([RequirePermission(...)]); modüller de bu adları kullanır, kendileri tanımlamaz.
+        services.AddPermissionPolicies();
+
+
         services.AddSingleton<ITokenService, TokenService>();
         services.AddScoped<IAuthService, AuthService>();
 
@@ -43,9 +51,6 @@ public static class ServiceRegistration
         services.AddScoped<IScadaCommandGateway, ScadaCommandGateway>();
         services.AddScoped<IOutputPolarityResolver, OutputPolarityResolver>();
 
-        // Yoklanabilir her entity servisi için buraya bir kayıt ekle;
-        services.AddScoped<IMonitoredAssetProbeSource, DeviceProbeSource>();
-        services.AddScoped<IMonitoredAssetProbeSource, ControlCardProbeSource>();     // kontrol karti: TCP/ICMP yerine /status okumasi + kanal senkronu
 
         #region KAMERA / MEDYA
         services.AddSingleton<ICameraProtocolProfile, HikvisionProtocolProfile>();
@@ -53,6 +58,32 @@ public static class ServiceRegistration
 
         // Medya gecidi cekirdektedir: CameraManagement (cam_) ve RemoteDesk (pc_) ortak kullanir. Kare/klip cekimi modüldedir.
         services.AddScoped<IMediaGateway, MediaMtxGateway>();
+        #endregion
+
+
+
+        #region ------- MediaGateway -------
+        var sectionMediaGatewaySettings = configuration.GetSection(MediaGatewaySettings.SectionName);
+        var mediaGatewaySettings = sectionMediaGatewaySettings.Get<MediaGatewaySettings>() ?? new MediaGatewaySettings();
+
+        services.AddOptions<MediaGatewaySettings>().Bind(sectionMediaGatewaySettings);
+
+        services.AddHttpClient(IMediaGateway.HttpClientName, client =>
+        {
+            client.BaseAddress = new Uri(mediaGatewaySettings.ApiBaseUrl.TrimEnd('/') + "/");
+            client.Timeout = TimeSpan.FromMicroseconds(mediaGatewaySettings.ApiTimeoutMs);
+        });
+        #endregion
+
+
+
+        #region ------- Http Clients -------
+        // Scada
+        services.AddHttpClient(IScadaCommandGateway.HttpClientName, client =>
+        {
+            // Timeout yine SONSUZ ve zaman asimini gecit kendi CancellationTokenSource'uyla uyguluyor
+            client.Timeout = Timeout.InfiniteTimeSpan;
+        });
         #endregion
 
         return services;

@@ -1,6 +1,6 @@
 using AutoMapper;
 using Scadex.Business.Abstract;
-using Scadex.Business.Utils.OutputPolarity;
+using Scadex.Business.Utils.OutputPolarity.Abstract;
 using Scadex.DataAccess.UoW;
 using Scadex.Model.Dtos.IoChannel.Queries;
 using static Scadex.Model.Enums.EntityEnums;

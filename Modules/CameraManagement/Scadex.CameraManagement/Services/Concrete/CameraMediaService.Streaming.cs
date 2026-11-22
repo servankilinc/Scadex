@@ -1,12 +1,13 @@
 using Microsoft.Extensions.Caching.Distributed;
 using Scadex.Business.Utils.CameraProtocolProfile;
-using Scadex.Business.Utils.MediaGateway;
 using Scadex.Core.Utils.ResultPattern;
 using Scadex.CameraManagement.Media;
 using Scadex.CameraManagement.Model.Dtos.Streaming.Queries;
 using System.Security.Cryptography;
 using System.Text;
 using static Scadex.Model.Enums.EntityEnums;
+using Scadex.Model.Dtos.Camera.Queries;
+using Scadex.Business.Utils.MediaGateway.Abstract;
 
 namespace Scadex.CameraManagement.Services.Concrete;
 
@@ -44,7 +45,7 @@ public partial class CameraMediaService
 
         // 2) Media Gateway'de path'i olustur
         string pathName = CameraMediaPaths.LivePathName(camera.Id, effectiveProfile);
-        var ensureResult = await _mediaGateway.EnsureSourcePathAsync(pathName, BuildRtspSourceUrl(camera, effectiveProfile), cancellationToken);
+        var ensureResult = await _mediaGateway.ChechAndCreateSourcePathAsync(pathName, BuildRtspSourceUrl(camera, effectiveProfile), cancellationToken);
         if (!ensureResult.IsSuccess)
             return Result<StreamTokenDto>.Failure(description: ensureResult.Error.Description);
 
@@ -93,7 +94,7 @@ public partial class CameraMediaService
     private async Task<Result<string>> PrepareCaptureSourceAsync(CameraEndpoint camera, CancellationToken cancellationToken)
     {
         string pathName = CameraMediaPaths.LivePathName(camera.Id, StreamProfile.Main);
-        var ensureResult = await _mediaGateway.EnsureSourcePathAsync(pathName, BuildRtspSourceUrl(camera, StreamProfile.Main), cancellationToken);
+        var ensureResult = await _mediaGateway.ChechAndCreateSourcePathAsync(pathName, BuildRtspSourceUrl(camera, StreamProfile.Main), cancellationToken);
         if (!ensureResult.IsSuccess)
             return Result<string>.Failure(description: ensureResult.Error.Description);
 

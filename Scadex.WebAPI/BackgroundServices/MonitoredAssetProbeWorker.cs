@@ -1,9 +1,10 @@
+using Scadex.Business.Abstract;
+using Scadex.DataAccess.UoW;
+using Scadex.Model.Dtos.Monitoring.Commands;
+using Scadex.Model.Dtos.Monitoring.Queries;
 using System.Diagnostics;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
-using Scadex.Business.Utils.MonitoredAssetService;
-using Scadex.Model.Dtos.Monitoring.Commands;
-using Scadex.Model.Dtos.Monitoring.Queries;
 
 namespace Scadex.WebAPI.BackgroundServices;
 
@@ -59,32 +60,52 @@ public class MonitoredAssetProbeWorker : BackgroundService
     private async Task SweepAsync(CancellationToken stoppingToken)
     {
         using var scope = _scopeFactory.CreateScope();
-        var sources = scope.ServiceProvider.GetServices<IMonitoredAssetProbeSource>();
+        var unitOfWork = scope.ServiceProvider.GetService<IUnitOfWork>();
+        var channelEventService = scope.ServiceProvider.GetService<IChannelEventService>();
+        var automationStatusService = scope.ServiceProvider.GetService<IAutomationStatusService>();
+        if (channelEventService == null || unitOfWork == null || automationStatusService == null)
+            return;
+
 
         var now = DateTime.UtcNow;
         var alive = new HashSet<Guid>();
 
-        foreach (var source in sources)
-        {
-            var targets = await source.GetProbeTargetsAsync(stoppingToken);
-
-            foreach (var target in targets)
+        var deviecs = await unitOfWork!.Devices.GetAllAsync(
+            select: d => new MonitoredAssetProbeTargetDto
             {
-                alive.Add(target.Id);
-                if (!IsDue(target, now)) continue;
+                Id = d.Id,
+                AutomationId = d.AutomationId,
+                DeviceTypeId = d.ComponentTemplate!.DeviceTypeId,
+                Name = d.Name,
+                IpAddress = d.IpAddress!,
+                MonitoringPort = d.MonitoringPort,
+                PingIntervalSec = d.PingIntervalSec
+            },
+            where: d =>
+                d.IsActive &&
+                d.IsMonitoringEnabled &&
+                d.ComponentTemplate!.IsMonitorable &&
+                d.IpAddress != null && d.IpAddress != "" &&
+                d.Automation!.IsActive,
+            cancellationToken: stoppingToken
+        ) ?? [];
 
-                // Kaynagin kendi sondasi (kontrol karti: /status okumasi) yoksa port varsa TCP connect (hizmet ayakta mi), yoksa ICMP ping (makine agda mi)
-                var result = await source.TryProbeAsync(target, stoppingToken)
-                    ?? (target.MonitoringPort is { } port
-                        ? await ProbeTcpAsync(target.IpAddress, port, stoppingToken)
-                        : await ProbeIcmpAsync(target.IpAddress, stoppingToken));
-                _lastProbedAt[target.Id] = DateTime.UtcNow;
+        foreach (var target in deviecs)
+        {
+            alive.Add(target.Id);
+            if (!IsDue(target, now)) continue;
 
-                var writeResult = await source.RecordProbeResultAsync(target.Id, result, stoppingToken);
-                if (!writeResult.IsSuccess)
-                {
-                    _logger.LogWarning("{Type} {Name} ({Id}) yoklama sonucu yazilamadi: {Message}", source.AssetTypeName, target.Name, target.Id, writeResult.Message);
-                }
+            // Kaynagin kendi sondasi (kontrol karti: /status okumasi) yoksa port varsa TCP connect (hizmet ayakta mi), yoksa ICMP ping (makine agda mi)
+            var result = target.MonitoringPort.HasValue
+                    ? await ProbeTcpAsync(target.IpAddress, target.MonitoringPort.Value, stoppingToken)
+                    : await ProbeIcmpAsync(target.IpAddress, stoppingToken);
+
+            _lastProbedAt[target.Id] = DateTime.UtcNow;
+
+            var writeResult = await automationStatusService.RecordDeviceProbeResultAsync(target.Id, result, stoppingToken);
+            if (!writeResult.IsSuccess)
+            {
+                _logger.LogWarning("Cihaz {Name} ({Id}) yoklama sonucu yazilamadi: {Message}", target.Name, target.Id, writeResult.Message);
             }
         }
 

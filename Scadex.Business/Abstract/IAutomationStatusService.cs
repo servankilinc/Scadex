@@ -21,7 +21,7 @@ public interface IAutomationStatusService
     Task RecordScadaUnreachableAsync(Guid automationId, string? error, CancellationToken cancellationToken = default);
 
     /// <summary> Otomasyon durumunu yeniden hesaplar; değiştiyse yazar ve yayınlar (örn. kamera durumu değişince). Bakımdaki otomasyona dokunmaz. </summary>
-    Task RecalculateAsync(Guid automationId, CancellationToken cancellationToken = default);
+    Task RecalculateAutomationStatusAsync(Guid automationId, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Otomasyon durumunun dökümü (salt okunur): hesaplamanın gördüğü her cihaz/kamera ve otomasyona yansıyan katkısı — durumu hesaplayan

@@ -1,4 +1,6 @@
-namespace Scadex.Business.Utils.OutputPolarity;
+using Scadex.Business.Utils.OutputPolarity.Model;
+
+namespace Scadex.Business.Utils.OutputPolarity.Abstract;
 
 /// <summary> Output kanalının NO/NC kutbunu şemanın ŞU ANKİ kablolamasından çözer. </summary>
 public interface IOutputPolarityResolver

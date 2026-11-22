@@ -1,6 +1,6 @@
 using static Scadex.Model.Enums.EntityEnums;
 
-namespace Scadex.Business.Utils.OutputPolarity;
+namespace Scadex.Business.Utils.OutputPolarity.Model;
 
 /// <summary>
 /// NC/NO çözümlemesinin sonucu. <see cref="Contact"/> <c>null</c> ise kanalın NO/NC pini yoktur (düz dijital çıkış):

@@ -170,13 +170,4 @@ public static class DeviceAuthentication
 
         return builder;
     }
-
-    /// <summary> Cihaz kimliğiyle doğrulanmış isteğin cihaz Id'si (yoksa <c>null</c>). </summary>
-    public static Guid? GetDeviceId(this ClaimsPrincipal principal) =>
-        principal.HasClaim(c => c.Type == AppClaimTypes.DeviceType)
-        && Guid.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : null;
-
-    /// <summary> Cihaz kimliğiyle doğrulanmış isteğin otomasyonu (yoksa <c>null</c>). </summary>
-    public static Guid? GetDeviceAutomationId(this ClaimsPrincipal principal) =>
-        Guid.TryParse(principal.FindFirstValue(AppClaimTypes.AutomationId), out var id) ? id : null;
 }

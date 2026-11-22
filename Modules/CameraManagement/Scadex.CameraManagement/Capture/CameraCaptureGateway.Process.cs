@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.Logging;
 using Scadex.Business.Utils.CameraProtocolProfile;
+using Scadex.Model.Dtos.Camera.Queries;
 
 namespace Scadex.CameraManagement.Capture;
 

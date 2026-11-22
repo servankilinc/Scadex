@@ -20,7 +20,7 @@ public class ChannelEventController : BaseController
     [HttpPost("list")]
     public async Task<IActionResult> List(ChannelEventQueryRequest request, CancellationToken cancellationToken)
     {
-        var result = await _channelEventService.GetPagedAsync(request, cancellationToken);
+        var result = await _channelEventService.GetReportAsync(request, cancellationToken);
         return ToAction(result);
     }
 }

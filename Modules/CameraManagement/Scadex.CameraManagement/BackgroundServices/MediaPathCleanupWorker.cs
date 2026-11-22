@@ -2,8 +2,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using Scadex.Business.Utils.MediaGateway;
 using Scadex.CameraManagement.Media;
+using Scadex.Business.Utils.MediaGateway.Abstract;
+using Scadex.Business.Utils.MediaGateway.Model;
 
 namespace Scadex.CameraManagement.BackgroundServices;
 

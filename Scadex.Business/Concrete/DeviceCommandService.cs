@@ -1,10 +1,10 @@
 using AutoMapper;
 using Microsoft.Extensions.Logging;
 using Scadex.Business.Abstract;
-using Scadex.Business.Utils.DiagramNotifier;
-using Scadex.Business.Utils.OutputPolarity;
+using Scadex.Business.Utils.OutputPolarity.Abstract;
+using Scadex.Business.Utils.Realtime.EventObservers;
+using Scadex.Business.Utils.Realtime.Notifiers;
 using Scadex.Business.Utils.ScadaCommandGateway;
-using Scadex.Business.Utils.ScadaObserver;
 using Scadex.Core.Utils.HttpContextManager;
 using Scadex.Core.Utils.Validation;
 using Scadex.DataAccess.UoW;

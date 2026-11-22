@@ -10,7 +10,7 @@ namespace Scadex.Business.Abstract;
 public interface IChannelEventService
 {
     /// <summary> Bir otomasyonun olay gecmisi — yeniden eskiye, sayfali. </summary>
-    Task<Result<PaginationResponse<ChannelEventDto>>> GetPagedAsync(ChannelEventQueryRequest request, CancellationToken cancellationToken = default);
+    Task<Result<PaginationResponse<ChannelEventDto>>> GetReportAsync(ChannelEventQueryRequest request, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Bir otomasyonun telemetri paketini isler.

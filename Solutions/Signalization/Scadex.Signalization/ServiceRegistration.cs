@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Scadex.Business.Utils.ScadaObserver;
+using Scadex.Business.Utils.Realtime.EventObservers;
 using Scadex.CameraManagement;
 using Scadex.DataAccess.Interceptors;
 using Scadex.Signalization.BackgroundServices;

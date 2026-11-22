@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Scadex.Business.Utils.ScadaCommandGateway;
-using Scadex.Business.Utils.ScadaObserver;
 using Scadex.Core.Utils;
 using Scadex.Core.Utils.ResultPattern;
 using Scadex.Model.Dtos.DeviceCommand.Commands;
@@ -12,6 +11,7 @@ using Scadex.Model.Entities;
 using System.Text.Json;
 using static Scadex.Model.Enums.EntityEnums;
 using Scadex.Model.Realtime.Notifications;
+using Scadex.Business.Utils.Realtime.EventObservers;
 
 namespace Scadex.Business.Concrete;
 

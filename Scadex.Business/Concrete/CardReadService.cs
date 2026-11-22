@@ -1,13 +1,13 @@
 using Microsoft.Extensions.Logging;
 using Scadex.Business.Abstract;
-using Scadex.Business.Utils.DiagramNotifier;
-using Scadex.Business.Utils.ScadaObserver;
 using Scadex.Core.Utils.ResultPattern;
 using Scadex.Core.Utils.Validation;
 using Scadex.DataAccess.UoW;
 using Scadex.Model.Realtime.Notifications;
 using Scadex.Model.Realtime.Events;
 using Scadex.Model.Scada.Commands;
+using Scadex.Business.Utils.Realtime.EventObservers;
+using Scadex.Business.Utils.Realtime.Notifiers;
 
 namespace Scadex.Business.Concrete;
 

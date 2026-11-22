@@ -1,3 +1,4 @@
+using Scadex.Business.Utils.CameraProtocolProfile.Abstract;
 using static Scadex.Model.Enums.EntityEnums;
 
 namespace Scadex.Business.Utils.CameraProtocolProfile.Resolver;

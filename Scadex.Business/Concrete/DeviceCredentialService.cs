@@ -2,6 +2,7 @@ using Scadex.Business.Abstract;
 using Scadex.Core.Utils;
 using Scadex.Core.Utils.ResultPattern;
 using Scadex.DataAccess.UoW;
+using Scadex.Model.Auth.Device;
 using static Scadex.Model.Enums.EntityEnums;
 
 namespace Scadex.Business.Concrete;
@@ -33,7 +34,7 @@ public class DeviceCredentialService : IDeviceCredentialService
             return Result<AuthenticatedDevice>.Failure(description: "Cihaz yok, pasif ya da tipi farklı");
         if (row.CredentialHash == null)
             return Result<AuthenticatedDevice>.Failure(description: "Cihazın kimlik bilgisi yok (üretilmemiş ya da iptal edilmiş)");
-        if (!DeviceCredential.Verify(secret, row.CredentialHash))
+        if (!DeviceCredential.VerifyPassword(secret, row.CredentialHash))
             return Result<AuthenticatedDevice>.Failure(description: "Sır eşleşmedi");
 
         return Result<AuthenticatedDevice>.Success(new AuthenticatedDevice(deviceId, row.AutomationId));

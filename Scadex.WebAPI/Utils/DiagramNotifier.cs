@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.SignalR;
-using Scadex.Business.Utils.DiagramNotifier;
+using Scadex.Business.Utils.Realtime.Notifiers;
 using Scadex.Model.Realtime.Notifications;
 using Scadex.WebAPI.Hubs;
 

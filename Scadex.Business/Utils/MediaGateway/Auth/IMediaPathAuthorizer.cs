@@ -1,6 +1,6 @@
 using Scadex.Model.Dtos.MediaGateway;
 
-namespace Scadex.Business.Utils.MediaGateway;
+namespace Scadex.Business.Utils.MediaGateway.Auth;
 
 /// <summary>
 /// MediaMTX auth kancasına (<c>POST /api/MediaGateway/auth</c>) gelen her yolu yetkilendirir. Scadex çekirdeği yolları bilmez; yolu üreten

@@ -1,5 +1,6 @@
 using Scadex.Core.Utils.ResultPattern;
 using Scadex.Business.Utils.CameraProtocolProfile;
+using Scadex.Model.Dtos.Camera.Queries;
 
 namespace Scadex.CameraManagement.Capture;
 

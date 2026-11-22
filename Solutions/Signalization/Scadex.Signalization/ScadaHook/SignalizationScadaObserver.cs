@@ -1,4 +1,4 @@
-using Scadex.Business.Utils.ScadaObserver;
+using Scadex.Business.Utils.Realtime.EventObservers;
 using Scadex.Model.Realtime.Events;
 using Scadex.Signalization.Model.Utils;
 using Scadex.Signalization.Queue;

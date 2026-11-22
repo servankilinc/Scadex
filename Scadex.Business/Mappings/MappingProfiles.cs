@@ -103,7 +103,7 @@ public class MappingProfiles : Profile
             .ForMember(dest => dest.CreateDateUtc, opt => opt.MapFrom(src => src.CreateDateUtc))
             .ForMember(dest => dest.UpdateDateUtc, opt => opt.MapFrom(src => src.UpdateDateUtc))
             .ForMember(dest => dest.IsActive, opt => opt.MapFrom(src => src.IsActive))
-            .ForMember(dest => dest.Roles, opt => opt.Ignore());
+            .ForMember(dest => dest.Roles, opt => opt.MapFrom(src => src.UserRoles.Select(ur => ur.Role.Name)));
 
         CreateMap<User, UserProfileDto>()
             .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id))
@@ -140,7 +140,7 @@ public class MappingProfiles : Profile
             .ForMember(dest => dest.CreateDateUtc, opt => opt.MapFrom(src => src.CreateDateUtc))
             .ForMember(dest => dest.UpdateDateUtc, opt => opt.MapFrom(src => src.UpdateDateUtc))
             .ForMember(dest => dest.IsActive, opt => opt.MapFrom(src => src.IsActive))
-            .ForMember(dest => dest.UserCount, opt => opt.Ignore());
+            .ForMember(dest => dest.UserCount, opt => opt.MapFrom(src => src.UserRoles.Count));
 
         CreateMap<RoleCreateDto, Role>()
             .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.Name));

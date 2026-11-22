@@ -59,7 +59,7 @@ public partial class AutomationStatusService
 
     /// <summary>
     /// Tum aktif otomasyonların durumunu tek seferde (otomasyon basina degil, gruplu okumayla) yeniden hesaplar; yalnizca
-    /// saklı degeri farkli olanlari takipli yukleyip yazar ve yayinlar. Kural <see cref="RecalculateAsync"/> ile aynidir.
+    /// saklı degeri farkli olanlari takipli yukleyip yazar ve yayinlar. Kural <see cref="RecalculateAutomationStatusAsync"/> ile aynidir.
     /// </summary>
     /// <returns> Durumu duzeltilen otomasyon sayisi. </returns>
     private async Task<int> ReconcileAllAutomationsAsync(CancellationToken cancellationToken)

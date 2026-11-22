@@ -1,7 +1,7 @@
 using System.Net;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using Scadex.Business.Utils.MediaGateway;
+using Scadex.Business.Utils.MediaGateway.Auth;
 using Scadex.Model.Dtos.MediaGateway;
 
 namespace Scadex.RemoteDesk.Media;

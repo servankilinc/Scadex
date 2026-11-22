@@ -311,7 +311,7 @@ public partial class DiagramService
     {
         null => currentHash,
         "" => null,
-        _ => DeviceCredential.Hash(submitted)
+        _ => DeviceCredential.HashPassword(submitted)
     };
 
     /// <summary>

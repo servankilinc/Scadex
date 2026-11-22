@@ -1,3 +1,5 @@
+using Scadex.Core.Utils.Auth;
+using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -31,10 +33,10 @@ public static class DeviceCredential
     }
 
     /// <summary> Saklanan biçim: SHA-256, büyük harf onaltılık (64 karakter). </summary>
-    public static string Hash(string secret) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(secret)));
+    public static string HashPassword(string secret) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(secret)));
 
     /// <summary> Sabit zamanlı karşılaştırma; hash yoksa (kimlik bilgisi iptal edilmiş) her zaman <c>false</c>. </summary>
-    public static bool Verify(string secret, string? storedHash)
+    public static bool VerifyPassword(string secret, string? storedHash)
     {
         if (string.IsNullOrEmpty(storedHash))
             return false;
@@ -46,4 +48,16 @@ public static class DeviceCredential
 
         return CryptographicOperations.FixedTimeEquals(actual, expected);
     }
+
+
+    /// <summary> Cihaz kimliğiyle doğrulanmış isteğin otomasyonu (yoksa <c>null</c>). </summary>
+    public static Guid? GetDeviceAutomationId(this ClaimsPrincipal principal) =>
+        Guid.TryParse(principal.FindFirstValue(AppClaimTypes.AutomationId), out var id) ? id : null;
+
+
+    /// <summary> Cihaz kimliğiyle doğrulanmış isteğin cihaz Id'si (yoksa <c>null</c>). </summary>
+    public static Guid? GetDeviceId(this ClaimsPrincipal principal) =>
+        principal.HasClaim(c => c.Type == AppClaimTypes.DeviceType)
+        && Guid.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : null;
+
 }

@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Scadex.Business.Abstract;
-using Scadex.Business.Utils.DiagramNotifier;
+using Scadex.Business.Utils.Realtime.Notifiers;
 using Scadex.Core.Utils;
 using Scadex.Core.Utils.ResultPattern;
 using Scadex.Core.Utils.Validation;
@@ -102,7 +102,7 @@ public partial class AutomationStatusService : IAutomationStatusService
     }
 
     /// <inheritdoc />
-    public async Task RecalculateAsync(Guid automationId, CancellationToken cancellationToken = default)
+    public async Task RecalculateAutomationStatusAsync(Guid automationId, CancellationToken cancellationToken = default)
     {
         var automation = await _unitOfWork.Automations.GetAsync(where: c => c.Id == automationId && c.IsActive, tracking: true, cancellationToken: cancellationToken);
         // Bakim yapiskandir: yalnizca SetMaintenanceAsync kaldirir.
@@ -211,7 +211,7 @@ public partial class AutomationStatusService : IAutomationStatusService
 
     /// <summary>
     /// Otomasyon durumu = cihaz katkilarinin (<see cref="AutomationContribution"/>) en kotusu.
-    /// <see cref="RecalculateAsync"/> ve tarama uzlastirmasi AYNI kurali kullanir.
+    /// <see cref="RecalculateAutomationStatusAsync"/> ve tarama uzlastirmasi AYNI kurali kullanir.
     /// Hesaplama HICBIR ZAMAN <c>Maintenance</c> uretmez: otomasyonda <c>Maintenance</c> yalnizca operatorun elle verdigi
     /// yapiskan karardir (<see cref="SetMaintenanceAsync"/>). Bir cihazin Maintenance'i otomasyona taşınsaydı
     /// otomasyon kendiliginden bakima duser ve hesaplama ona bir daha dokunmazdi.
@@ -251,7 +251,7 @@ public partial class AutomationStatusService : IAutomationStatusService
     private async Task PublishDeviceChangesAsync(Guid automationId, IReadOnlyList<DeviceStatusChangeNotify> changes, CancellationToken cancellationToken)
     {
         await _notifier.DeviceStatusesChangedAsync(automationId, changes, cancellationToken);
-        await RecalculateAsync(automationId, cancellationToken);
+        await RecalculateAutomationStatusAsync(automationId, cancellationToken);
     }
 
     /// <summary> Otomasyon durumunu hem otomasyonu izleyenlere (diyagram) hem de tum otomasyonları izleyenlere (harita, liste) yayinlar. </summary>

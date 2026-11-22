@@ -3,7 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Scadex.Business.Settings;
-using Scadex.Business.Utils.MediaGateway;
+using Scadex.Business.Utils.MediaGateway.Abstract;
 using Scadex.Core.Utils.ResultPattern;
 using Scadex.RemoteDesk.Contracts.Hub;
 using Scadex.RemoteDesk.Hubs;

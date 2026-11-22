@@ -1,10 +1,11 @@
 using AutoMapper;
 using Microsoft.Extensions.Logging;
 using Scadex.Business.Abstract;
-using Scadex.Business.Utils.DiagramNotifier;
-using Scadex.Business.Utils.OutputPolarity;
+using Scadex.Business.Utils.OutputPolarity.Abstract;
+using Scadex.Business.Utils.OutputPolarity.Model;
+using Scadex.Business.Utils.Realtime.EventObservers;
+using Scadex.Business.Utils.Realtime.Notifiers;
 using Scadex.Business.Utils.ScadaCommandGateway;
-using Scadex.Business.Utils.ScadaObserver;
 using Scadex.Core.Utils.Pagination;
 using Scadex.Core.Utils.ResultPattern;
 using Scadex.Core.Utils.Validation;
@@ -47,7 +48,7 @@ public partial class ChannelEventService : IChannelEventService
     }
 
     /// <inheritdoc />
-    public async Task<Result<PaginationResponse<ChannelEventDto>>> GetPagedAsync(ChannelEventQueryRequest request, CancellationToken cancellationToken = default)
+    public async Task<Result<PaginationResponse<ChannelEventDto>>> GetReportAsync(ChannelEventQueryRequest request, CancellationToken cancellationToken = default)
     {
         var validationResult = await _validationService.ValidateAsync(request, cancellationToken);
         if (!validationResult.IsValid)
@@ -61,14 +62,7 @@ public partial class ChannelEventService : IChannelEventService
         if (!automationExists)
             return Result<PaginationResponse<ChannelEventDto>>.NotFound(description: "Otomasyon bulunamadi");
 
-        var page = await _unitOfWork.ChannelEvents.GetReport(
-            _mapper.ConfigurationProvider,
-            request.AutomationId,
-            request.IoChannelId,
-            request.FromUtc,
-            request.ToUtc,
-            request.ToPaginationRequest(),
-            cancellationToken);
+        var page = await _unitOfWork.ChannelEvents.GetReport(_mapper.ConfigurationProvider, request, cancellationToken);
 
         return Result<PaginationResponse<ChannelEventDto>>.Success(page);
     }
@@ -121,7 +115,7 @@ public partial class ChannelEventService : IChannelEventService
         if (channel == null)
         {
             _logger.LogWarning($"Otomasyon {automation.Id}: {ScadaPinHelpers.Format(direction, request.ChannelNumber)} pini tanimsiz (ya da devre disi); telemetri atlandi.");
-            await PublishAutomationHeartbeatAsync(automation, card, cancellationToken);
+            await PublishAutomationLastSeenAsync(automation, card, cancellationToken);
             return Result.Success();
         }
 
@@ -134,7 +128,7 @@ public partial class ChannelEventService : IChannelEventService
         if (!deviceExists)
         {
             _logger.LogWarning($"Otomasyon {automation.Id}: Cihaz({channel.DeviceId}) bulunamadi; telemetri atlandi.");
-            await PublishAutomationHeartbeatAsync(automation, card, cancellationToken);
+            await PublishAutomationLastSeenAsync(automation, card, cancellationToken);
             return Result.Success();
         }
 
@@ -143,7 +137,7 @@ public partial class ChannelEventService : IChannelEventService
         await ApplyChannelValuesAsync(automation.Id, [new ChannelWrite(channel, request.Value, request.TimestampUtc ?? now)], ChannelChangeSource.Ingest, now, cancellationToken);
 
         // 9) Otomasyonun LastSeen'i ve kartın ScadaLastIngestAt'i her ingest'te değişir
-        await PublishAutomationHeartbeatAsync(automation, card, cancellationToken);
+        await PublishAutomationLastSeenAsync(automation, card, cancellationToken);
 
         return Result.Success();
     }
@@ -256,7 +250,7 @@ public partial class ChannelEventService : IChannelEventService
     /// Otomasyon "StatusId" degismese bile "LastSeen"i ve kartin "ScadaLastIngestAt"i her ingest'te degistigi icin otomasyonu
     /// izleyenlere (diyagram) bildirilir. Tum otomasyonlar grubuna GITMEZ — o grup yalnizca durum degisince haberdar edilir.
     /// </summary>
-    private Task PublishAutomationHeartbeatAsync(Automation automation, ControlCard card, CancellationToken cancellationToken) =>
+    private Task PublishAutomationLastSeenAsync(Automation automation, ControlCard card, CancellationToken cancellationToken) =>
         _notifier.AutomationStatusChangedAsync(new AutomationStatusChangeNotify
         {
             AutomationId = automation.Id,

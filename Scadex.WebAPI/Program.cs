@@ -9,7 +9,6 @@ using Scadex.Business;
 using Scadex.Business.Mappings;
 using Scadex.Business.Settings;
 using Scadex.Business.Utils.Auth;
-using Scadex.Business.Utils.DiagramNotifier;
 using Scadex.Business.Utils.MediaGateway;
 using Scadex.Business.Utils.ScadaCommandGateway;
 using Scadex.Core;
@@ -30,6 +29,7 @@ using Scadex.WebAPI.Utils;
 using Scalar.AspNetCore;
 using System.Security.Claims;
 using System.Threading.RateLimiting;
+using Scadex.Business.Utils.Realtime.Notifiers;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -159,9 +159,6 @@ builder.Services
     })
     .AddEntityFrameworkStores<AppDbContext>()
     .AddDefaultTokenProviders();
-
-// Her Permission için aynı adlı policy ([RequirePermission(...)]); modüller de bu adları kullanır, kendileri tanımlamaz.
-builder.Services.AddPermissionPolicies();
 #endregion
 
 
@@ -239,18 +236,6 @@ builder.Services
 builder.Services.AddScoped<IDiagramNotifier, DiagramNotifier>();
 #endregion
 
-#region ------- Http Clients -------
-// Scada
-builder.Services.AddHttpClient(IScadaCommandGateway.HttpClientName, client =>
-{
-    // Timeout yine SONSUZ ve zaman asimini gecit kendi CancellationTokenSource'uyla uyguluyor
-    client.Timeout = Timeout.InfiniteTimeSpan;
-});
-
-// MediaGateway
-builder.Services.AddHttpClient(IMediaGateway.HttpClientName);
-#endregion
-
 
 #region ------- HostedService -------
 // MediaMTX'i baslatir, kapanirsa yeniden baslatir (MediaGateway:MediaMtxPath).
@@ -261,12 +246,8 @@ builder.Services.AddHostedService<StatusCleanupWorker>();
 // IMonitoredAsset uygulayan varliklarin TCP yoklamasi.
 builder.Services.AddHostedService<MonitoredAssetProbeWorker>();
 // Kamera klip / saklama / MediaMTX yol temizligi isleri CameraManagement modülündedir.
-#endregion
 
-#region ------- Medya gecidi -------
-// appsettings.json > MediaGateway (mediamtx.yml ile elle senkron). Cekirdektedir: CameraManagement ve RemoteDesk ortak kullanir.
-builder.Services.AddOptions<MediaGatewaySettings>()
-    .Bind(builder.Configuration.GetSection(MediaGatewaySettings.SectionName));
+builder.Services.AddHostedService<ControlCardSyncWorker>();
 #endregion
 
 

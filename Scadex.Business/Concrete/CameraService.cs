@@ -3,7 +3,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Scadex.Business.Abstract;
 using Scadex.Business.Utils.CameraProtocolProfile.Resolver;
-using Scadex.Business.Utils.DeviceObserver;
+using Scadex.Business.Utils.Realtime.EventObserver;
+using Scadex.Business.Utils.Realtime.EventObservers;
 using Scadex.Core.Utils.ResultPattern;
 using Scadex.Core.Utils.Validation;
 using Scadex.DataAccess.UoW;
@@ -14,10 +15,9 @@ namespace Scadex.Business.Concrete;
 
 public class CameraService : ICameraService
 {
-    #region Constructor
     private readonly IUnitOfWork _unitOfWork;
     private readonly IValidationService _validationService;
-    private readonly IEnumerable<IDeviceChangeObserver> _deviceObservers;
+    private readonly IEnumerable<IDeviceChangeObserver> _deviceChangeObservers;
     private readonly ILogger<CameraService> _logger;
     private readonly IMapper _mapper;
     private readonly ICameraProtocolProfileResolver _cameraProtocolProfileResolver;
@@ -25,19 +25,18 @@ public class CameraService : ICameraService
     public CameraService(
         IUnitOfWork unitOfWork,
         IValidationService validationService,
-        IEnumerable<IDeviceChangeObserver> deviceObservers,
+        IEnumerable<IDeviceChangeObserver> deviceChangeObservers,
         ICameraProtocolProfileResolver cameraProtocolProfileResolver,
         ILogger<CameraService> logger,
         IMapper mapper)
     {
         _unitOfWork = unitOfWork;
         _validationService = validationService;
-        _deviceObservers = deviceObservers;
+        _deviceChangeObservers = deviceChangeObservers;
         _cameraProtocolProfileResolver = cameraProtocolProfileResolver;
         _logger = logger;
         _mapper = mapper;
     }
-    #endregion
 
     public async Task<Result<ICollection<CameraDto>>> GetListAsync(Guid automationId, bool includePassive = false, CancellationToken cancellationToken = default)
     {
@@ -109,7 +108,7 @@ public class CameraService : ICameraService
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         // MediaMTX yolu kamera bilgisine bagli: degistiyse modül (CameraManagement) yolu dusurur — commit sonrasi.
-        await _deviceObservers.PublishDevicesChangedAsync([device.Id], _logger, cancellationToken);
+        await _deviceChangeObservers.PublishAsync(x => x.OnDevicesChangedAsync([device.Id], cancellationToken), _logger, "DevicesChanged");
 
         return Result.Success();
     }

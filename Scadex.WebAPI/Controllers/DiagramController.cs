@@ -2,10 +2,12 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Scadex.Business.Abstract;
 using Scadex.Business.Utils.Auth;
-using Scadex.Business.Utils.DeviceObserver;
-using Scadex.Model.Dtos.Diagram.Commands;
-using Scadex.WebAPI.Controllers.Base;
 using Scadex.Business.Utils.RateLimiting;
+using Scadex.Business.Utils.Realtime.EventObserver;
+using Scadex.Business.Utils.Realtime.EventObservers;
+using Scadex.Model.Dtos.Diagram.Commands;
+using Scadex.Model.Entities;
+using Scadex.WebAPI.Controllers.Base;
 using static Scadex.Model.Enums.EntityEnums;
 
 namespace Scadex.WebAPI.Controllers;
@@ -21,13 +23,13 @@ namespace Scadex.WebAPI.Controllers;
 public class DiagramController : BaseController
 {
     private readonly IDiagramService _diagramService;
-    private readonly IEnumerable<IDeviceChangeObserver> _deviceObservers;
+    private readonly IEnumerable<IDeviceChangeObserver> _deviceChangeObservers;
     private readonly ILogger<DiagramController> _logger;
 
-    public DiagramController(ILogger<DiagramController> logger, IDiagramService diagramService, IEnumerable<IDeviceChangeObserver> deviceObservers) : base(logger)
+    public DiagramController(ILogger<DiagramController> logger, IDiagramService diagramService, IEnumerable<IDeviceChangeObserver> deviceChangeObservers) : base(logger)
     {
         _diagramService = diagramService;
-        _deviceObservers = deviceObservers;
+        _deviceChangeObservers = deviceChangeObservers;
         _logger = logger;
     }
 
@@ -54,7 +56,7 @@ public class DiagramController : BaseController
     {
         var result = await _diagramService.UpdateDeviceAsync(automationId, deviceId, request, cancellationToken);
         if (result.IsSuccess)
-            await _deviceObservers.PublishDevicesChangedAsync([deviceId], _logger, cancellationToken);
+            await _deviceChangeObservers.PublishAsync(x => x.OnDevicesChangedAsync([deviceId], cancellationToken), _logger, "DevicesChanged");
         return ToAction(result);
     }
     #endregion
@@ -109,8 +111,9 @@ public class DiagramController : BaseController
     public async Task<IActionResult> Delete(Guid automationId, DiagramDeleteRequest request, CancellationToken cancellationToken)
     {
         var result = await _diagramService.DeleteAsync(automationId, request, cancellationToken);
-        if (result.IsSuccess)
-            await _deviceObservers.PublishDevicesChangedAsync(request.DeviceIds, _logger, cancellationToken);
+        if (result.IsSuccess && request.DeviceIds.Any())
+            await _deviceChangeObservers.PublishAsync(x => x.OnDevicesChangedAsync(request.DeviceIds, cancellationToken), _logger, "DevicesChanged");
+
         return ToAction(result);
     }
     #endregion

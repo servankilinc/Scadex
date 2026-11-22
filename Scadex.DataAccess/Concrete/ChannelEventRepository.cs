@@ -16,29 +16,22 @@ public class ChannelEventRepository : RepositoryBase<ChannelEvent, AppDbContext>
     {
     }
 
-    public async Task<PaginationResponse<ChannelEventDto>> GetReport(
-        IConfigurationProvider configurationProvider,
-        Guid automationId,
-        Guid? ioChannelId,
-        DateTime? fromUtc,
-        DateTime? toUtc,
-        PaginationRequest pagination,
-        CancellationToken cancellationToken = default)
+    public async Task<PaginationResponse<ChannelEventDto>> GetReport(IConfigurationProvider configurationProvider, ChannelEventQueryRequest request, CancellationToken cancellationToken = default)
     {
-        var query = _context.ChannelEvents.AsNoTracking().Where(e => e.AutomationId == automationId);
+        var query = _context.ChannelEvents.AsNoTracking().Where(e => e.AutomationId == request.AutomationId);
 
-        if (ioChannelId.HasValue)
-            query = query.Where(e => e.IoChannelId == ioChannelId.Value);
+        if (request.IoChannelId.HasValue)
+            query = query.Where(e => e.IoChannelId == request.IoChannelId.Value);
 
-        if (fromUtc.HasValue)
-            query = query.Where(e => e.OccurredAtUtc >= fromUtc.Value);
+        if (request.FromUtc.HasValue)
+            query = query.Where(e => e.OccurredAtUtc >= request.FromUtc.Value);
 
-        if (toUtc.HasValue)
-            query = query.Where(e => e.OccurredAtUtc <= toUtc.Value);
+        if (request.ToUtc.HasValue)
+            query = query.Where(e => e.OccurredAtUtc <= request.ToUtc.Value);
 
         return await query
             .OrderByDescending(e => e.OccurredAtUtc)
             .ProjectTo<ChannelEventDto>(configurationProvider)
-            .ToPaginateAsync(pagination, cancellationToken);
+            .ToPaginateAsync(request.ToPaginationRequest(), cancellationToken);
     }
 }

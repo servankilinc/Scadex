@@ -4,7 +4,7 @@ using Microsoft.Extensions.Options;
 using Scadex.Business.Settings;
 using Scadex.Business.Utils.CameraProtocolProfile;
 using Scadex.Business.Utils.CameraProtocolProfile.Resolver;
-using Scadex.Business.Utils.MediaGateway;
+using Scadex.Business.Utils.MediaGateway.Abstract;
 using Scadex.CameraManagement.Capture;
 using Scadex.CameraManagement.DataAccess;
 using Scadex.CameraManagement.Media;
@@ -13,6 +13,7 @@ using Scadex.Core.Utils.HttpContextManager;
 using Scadex.Core.Utils.Logging;
 using Scadex.Core.Utils.Validation;
 using Scadex.DataAccess.UoW;
+using Scadex.Model.Dtos.Camera.Queries;
 using static Scadex.Model.Enums.EntityEnums;
 
 namespace Scadex.CameraManagement.Services.Concrete;
@@ -89,10 +90,8 @@ public partial class CameraMediaService : ICameraMediaService
             {
                 string pathName = CameraMediaPaths.LivePathName(camera.Endpoint.Id, profile);
 
-                // Pasif (silinmis) kameranin yolu her kosulda gider; aktifte yalnizca yapilandirmasi eskimisse.
-                var result = camera.IsActive
-                    ? await _mediaGateway.DeleteSourcePathIfStaleAsync(pathName, BuildRtspSourceUrl(camera.Endpoint, profile), cancellationToken)
-                    : await _mediaGateway.DeletePathAsync(pathName, cancellationToken);
+                // Kkameranin yolu her kosulda gider; yeni ayarlar ile yeniden oluşsun
+                var result = await _mediaGateway.DeletePathAsync(pathName, cancellationToken);
 
                 if (!result.IsSuccess)
                     _logger.LogWarning($"Kamera {camera.Endpoint.Id} icin kayit sonrasi {profile} yolu medya gecidinde yenilenemedi: {result.Error.Description}");

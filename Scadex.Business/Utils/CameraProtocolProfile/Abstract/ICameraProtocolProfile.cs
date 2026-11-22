@@ -1,6 +1,7 @@
+using Scadex.Model.Dtos.Camera.Queries;
 using static Scadex.Model.Enums.EntityEnums;
 
-namespace Scadex.Business.Utils.CameraProtocolProfile;
+namespace Scadex.Business.Utils.CameraProtocolProfile.Abstract;
 
 /// <summary>
 /// Bir kamera markasının protokol ayrıntıları: RTSP yolu, portu, kanal numaraları, sub stream desteğini belirleyen <c>Camera.Brand</c> (<see cref="CameraEndpoint.Brand"/>).

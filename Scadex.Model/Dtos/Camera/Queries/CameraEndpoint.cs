@@ -1,6 +1,6 @@
 using static Scadex.Model.Enums.EntityEnums;
 
-namespace Scadex.Business.Utils.CameraProtocolProfile;
+namespace Scadex.Model.Dtos.Camera.Queries;
 
 /// <summary>
 /// Kameraya bağlanmak için gereken her şey, TEK bir düz kayıtta. Kamera 2026-10-22'den beri <c>Device</c> + 1-1

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using Microsoft.Net.Http.Headers;
 using Scadex.Business.Utils.Auth;
+using Scadex.Core.Utils;
 using Scadex.RemoteDesk.Controllers.Base;
 using Scadex.RemoteDesk.FileTransfer;
 using static Scadex.RemoteDesk.Enums.RemoteDeskEnums;

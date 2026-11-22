@@ -1,4 +1,4 @@
-namespace Scadex.Business.Utils.MediaGateway;
+namespace Scadex.Business.Utils.MediaGateway.Model;
 
 /// <summary>
 /// MediaMTX'teki bir path'in temizlik kararı verebilmek icin gereken hali bilgiler.

@@ -6,7 +6,6 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Scadex.Business.Utils.MediaGateway;
 using Scadex.RemoteDesk.BackgroundServices;
 using Scadex.RemoteDesk.Contracts.Hub;
 using Scadex.RemoteDesk.Control;
@@ -18,6 +17,7 @@ using Scadex.RemoteDesk.Services.Abstract;
 using Scadex.RemoteDesk.Services.Concrete;
 using Scadex.RemoteDesk.Streaming;
 using static Scadex.Model.Enums.EntityEnums;
+using Scadex.Business.Utils.MediaGateway.Auth;
 
 namespace Scadex.RemoteDesk;
 

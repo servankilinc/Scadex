@@ -1,6 +1,8 @@
+using Scadex.Business.Utils.CameraProtocolProfile.Abstract;
+using Scadex.Model.Dtos.Camera.Queries;
 using static Scadex.Model.Enums.EntityEnums;
 
-namespace Scadex.Business.Utils.CameraProtocolProfile;
+namespace Scadex.Business.Utils.CameraProtocolProfile.Concrete;
 
 public class HikvisionProtocolProfile : ICameraProtocolProfile
 {

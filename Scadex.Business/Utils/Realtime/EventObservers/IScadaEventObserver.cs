@@ -1,6 +1,6 @@
 using Scadex.Model.Realtime.Events;
 
-namespace Scadex.Business.Utils.ScadaObserver;
+namespace Scadex.Business.Utils.Realtime.EventObservers;
 
 /// <summary>
 /// SCADA'dan gelen "İnput değişikliği", "kart okutucuya okutulan kart bilgisi" gibi eventleri, Scadex çekirdeği(Core,Model,DataAccess,Business ve Api) 

@@ -6,6 +6,7 @@ using Scadex.Business.Utils.Auth;
 using Scadex.WebAPI.Controllers.Base;
 using Scadex.Business.Utils.RateLimiting;
 using Scadex.Model.Scada.Commands;
+using Scadex.Core.Utils;
 
 namespace Scadex.WebAPI.Controllers;
 

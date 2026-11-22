@@ -1,6 +1,8 @@
+using Scadex.Business.Utils.MediaGateway.Auth;
+using Scadex.Business.Utils.MediaGateway.Model;
 using Scadex.Core.Utils.ResultPattern;
 
-namespace Scadex.Business.Utils.MediaGateway;
+namespace Scadex.Business.Utils.MediaGateway.Abstract;
 
 /// <summary>
 /// <b>Medya buradan GECMEZ.</b> Bu gecit yalnizca MediaMTX'i yapilandirir; goruntu <c>Kaynak -> Media Gateway (MediaMTX) -> Client</c>
@@ -16,14 +18,7 @@ public interface IMediaGateway
     /// Kaynagini MediaMTX'in kendisinin cektigi bir yolu kurar (yol varsa ve yapilandirmasi ayniysa atlar, farkliysa gunceller).
     /// Talep uzerine baglanir: izleyicisi olmayan yolun kaynak oturumu <c>MediaGatewaySettings.SourceOnDemandCloseAfterSec</c> sonra kapanir.
     /// </summary>
-    Task<Result> EnsureSourcePathAsync(string pathName, string sourceUrl, CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Yol VARSA ve yapilandirmasi verilen kaynakla uyusmuyorsa siler; yoksa ya da guncelse dokunmaz.
-    /// Kaynak bilgisi (IP / marka / kimlik) degistiginde acik izleyicilerin eski oturumu kesilsin diye — yolu yeniden kurmak
-    /// bir sonraki izleme isteginin (<see cref="EnsureSourcePathAsync"/>) isidir.
-    /// </summary>
-    Task<Result> DeleteSourcePathIfStaleAsync(string pathName, string sourceUrl, CancellationToken cancellationToken = default);
+    Task<Result> ChechAndCreateSourcePathAsync(string pathName, string sourceUrl, CancellationToken cancellationToken = default);
 
     /// <summary> Yolu siler. </summary>
     Task<Result> DeletePathAsync(string pathName, CancellationToken cancellationToken = default);

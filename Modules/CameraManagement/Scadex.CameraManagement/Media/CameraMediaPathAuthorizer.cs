@@ -1,4 +1,4 @@
-using Scadex.Business.Utils.MediaGateway;
+using Scadex.Business.Utils.MediaGateway.Auth;
 using Scadex.CameraManagement.Services.Abstract;
 using Scadex.Model.Dtos.MediaGateway;
 

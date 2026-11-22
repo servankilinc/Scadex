@@ -1,7 +1,9 @@
+using Scadex.Business.Utils.OutputPolarity.Abstract;
+using Scadex.Business.Utils.OutputPolarity.Model;
 using Scadex.DataAccess.UoW;
 using static Scadex.Model.Enums.EntityEnums;
 
-namespace Scadex.Business.Utils.OutputPolarity;
+namespace Scadex.Business.Utils.OutputPolarity.Concrete;
 
 /// <inheritdoc />
 public class OutputPolarityResolver : IOutputPolarityResolver

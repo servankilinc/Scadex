@@ -1,4 +1,4 @@
-using Scadex.Business.Utils.DeviceObserver;
+using Scadex.Business.Utils.Realtime.EventObservers;
 using Scadex.CameraManagement.Services.Abstract;
 
 namespace Scadex.CameraManagement.Services.Concrete;

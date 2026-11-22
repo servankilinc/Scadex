@@ -1,4 +1,4 @@
-namespace Scadex.Business.Utils.DeviceObserver;
+namespace Scadex.Business.Utils.Realtime.EventObservers;
 
 /// <summary>
 /// Cihaz bilgisinin değiştiğini (ya da cihazın pasife alındığını) çekirdek dışındaki modüllere bildiren kanca. Çekirdek modülü bilmez:

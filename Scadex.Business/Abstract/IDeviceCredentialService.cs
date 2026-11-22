@@ -1,10 +1,8 @@
 using Scadex.Core.Utils.ResultPattern;
+using Scadex.Model.Auth.Device;
 using static Scadex.Model.Enums.EntityEnums;
 
 namespace Scadex.Business.Abstract;
-
-/// <summary> Kimliği doğrulanan saha cihazı: kim olduğu ve hangi otomasyona yazdığı. </summary>
-public sealed record AuthenticatedDevice(Guid DeviceId, Guid AutomationId);
 
 /// <summary>
 /// Saha cihazlarının kimliğini doğrular: kontrol kartı <c>DeviceId</c> header'ındaki MAC adresiyle, RemoteDesk PC'si Basic Auth ile

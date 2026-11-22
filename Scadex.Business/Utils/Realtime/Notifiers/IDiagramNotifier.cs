@@ -1,6 +1,6 @@
 using Scadex.Model.Realtime.Notifications;
 
-namespace Scadex.Business.Utils.DiagramNotifier;
+namespace Scadex.Business.Utils.Realtime.Notifiers;
 
 public interface IDiagramNotifier
 {

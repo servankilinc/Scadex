@@ -1,4 +1,4 @@
-namespace Scadex.Business.Utils.MediaGateway;
+namespace Scadex.Business.Utils.MediaGateway.Model;
 
 /// <summary> MediaMTX'te o an var olan bir yolun durumu (<c>v3/paths/get</c>). </summary>
 /// <param name="IsReady">Yayıncı bağlı ve akış var — WHEP okuyucusu ancak bundan sonra bağlanabilir.</param>

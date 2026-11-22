@@ -1,12 +1,14 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Scadex.Business.Settings;
+using Scadex.Business.Utils.MediaGateway.Abstract;
+using Scadex.Business.Utils.MediaGateway.Model;
 using Scadex.Core.Utils.ResultPattern;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 
-namespace Scadex.Business.Utils.MediaGateway;
+namespace Scadex.Business.Utils.MediaGateway.Concrete;
 
 public class MediaMtxGateway : IMediaGateway
 {
@@ -33,7 +35,7 @@ public class MediaMtxGateway : IMediaGateway
 
 
     /// <inheritdoc/>
-    public async Task<Result> EnsureSourcePathAsync(string pathName, string sourceUrl, CancellationToken cancellationToken = default)
+    public async Task<Result> ChechAndCreateSourcePathAsync(string pathName, string sourceUrl, CancellationToken cancellationToken = default)
     {
         var payload = BuildSourcePathPayload(sourceUrl);
 
@@ -82,33 +84,6 @@ public class MediaMtxGateway : IMediaGateway
         }
     }
 
-    /// <inheritdoc/>
-    public async Task<Result> DeleteSourcePathIfStaleAsync(string pathName, string sourceUrl, CancellationToken cancellationToken = default)
-    {
-        var httpClient = CreateConfiguredClient();
-
-        try
-        {
-            using var getResponse = await httpClient.GetAsync($"v3/config/paths/get/{pathName}", cancellationToken);
-
-            // Yol hic kurulmamis: kesilecek oturum yok, ilk izleme istegi guncel bilgilerle kurar.
-            if (getResponse.StatusCode == HttpStatusCode.NotFound)
-                return Result.Success();
-            if (!getResponse.IsSuccessStatusCode)
-                return Result.Failure(description: $"Medya geçidi yolu okunamadı: {await ReadErrorAsync(getResponse, cancellationToken)}");
-
-            var current = await getResponse.Content.ReadFromJsonAsync<JsonElement>(cancellationToken);
-            if (MatchesDesiredConfig(current, BuildSourcePathPayload(sourceUrl)))
-                return Result.Success();
-        }
-        catch (Exception exception) when (exception is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
-        {
-            _logger.LogWarning(exception, "Medya gecidi yolu okunamadi: {PathName}", pathName);
-            return Result.Failure(description: "Medya geçidine ulaşılamıyor.");
-        }
-
-        return await DeletePathAsync(pathName, cancellationToken);
-    }
 
     /// <inheritdoc/>
     public async Task<Result> DeletePathAsync(string pathName, CancellationToken cancellationToken = default)

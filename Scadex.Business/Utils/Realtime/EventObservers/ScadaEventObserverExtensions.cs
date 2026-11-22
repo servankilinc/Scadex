@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
 
-namespace Scadex.Business.Utils.ScadaObserver;
+namespace Scadex.Business.Utils.Realtime.EventObservers;
 
 public static class ScadaEventObserverExtensions
 {

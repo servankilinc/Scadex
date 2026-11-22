@@ -1,10 +1,10 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using Scadex.Business.Utils.MediaGateway;
 using Scadex.Model.Dtos.MediaGateway;
 using Scadex.WebAPI.Controllers.Base;
 using Scadex.Business.Utils.RateLimiting;
+using Scadex.Business.Utils.MediaGateway.Auth;
 
 namespace Scadex.WebAPI.Controllers;
 
