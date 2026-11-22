@@ -12,13 +12,13 @@ import {
 } from '../models/realtime';
 
 /**
- * `/hubs/signalization` bağlantısının YAŞAM DÖNGÜSÜ — çekirdeğin `lib/signalr/diagram-hub.ts`'i ile aynı kalıp. Veriyle ilgilenmez,
+ * `/hubs/signalization` bağlantısının YAŞAM DÖNGÜSÜ — çekirdeğin `lib/signalr/automation-hub.ts`'i ile aynı kalıp. Veriyle ilgilenmez,
  * gelen olayı kayıtlı dinleyicilere aktarır; ne yapılacağı `hooks/use-session-realtime.ts`'tedir.
  *
  * **Tek bağlantı, sayaçlı abonelik.** İki abonelik türü vardır ve bağlantı ikisinden biri yaşadığı sürece açık kalır:
  * - **Oturumlar** (`sessions` grubu, tüm kabinler): ilk abonede `SubscribeSessions`, son abone gidince `UnsubscribeSessions`.
  * - **Kabin durumu** (`cabinet:{id}` grubu, tek kabin — çıkışlar VE kapı anahtarları): kabinin ilk abonesinde `SubscribeCabinet`, sonuncusu gidince
- *   `UnsubscribeCabinet` (çekirdeğin `diagram-hub.ts`'indeki kabin sayacıyla aynı kalıp).
+ *   `UnsubscribeCabinet` (çekirdeğin `automation-hub.ts`'indeki kabin sayacıyla aynı kalıp).
  *
  * Son abone de gidince bağlantı kısa bir gecikmeyle kapanır.
  *

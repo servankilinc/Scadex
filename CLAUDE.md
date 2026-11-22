@@ -23,7 +23,9 @@ port konuşmaz; SCADA ile HTTP üzerinden yalnızca `{ otomasyon, pin adresi (IN
 (`Automation` entity'si, `AutomationId`, `/api/Automation`, `/automations`). **Cabinet / Kabin yalnızca sinyalizasyon
 çözümünün kavramıdır** (`SignalCabinet`, `signalization.Cabinet`, sanal kabin, `SignalVirtualCabinet`); modülün
 çekirdeği gösteren `CabinetId` alanları çekirdeğin `Automation` Id'sidir. Çekirdeğe ya da diğer modüllere yeniden
-"cabinet" adı koymayın; sinyalizasyonun adlarını da "automation"a çevirmeyin.
+"cabinet" adı koymayın; sinyalizasyonun adlarını da "automation"a çevirmeyin. Çekirdeğin canlı yayını da bu yüzden
+`AutomationHub` / `IAutomationNotifier` / `/hubs/automation`'dır (2026-11-22, eski adı `DiagramHub`): yalnızca diyagram değil harita,
+otomasyon listesi, durum paneli ve kart tanımlama da dinler — "diagram" adına geri çevirmeyin.
 
 ## Çalışma dili
 
@@ -124,7 +126,7 @@ uzantısı vardır; `Program.cs` bunları sırayla çağırır.
 - **Business** — aggregate başına bir servis (`Abstract/I*Service.cs` + `Concrete/*Service.cs`),
   `Result<T>` döner, `IValidationService` ile doğrular, AutoMapper `ProjectTo` ile projeksiyon
   yapar. Dış dünyaya açılan gateway'ler `Utils/` altında.
-- **WebAPI** — `BaseController`'dan türeyen ince controller'lar, `DiagramHub`, hosted
+- **WebAPI** — `BaseController`'dan türeyen ince controller'lar, `AutomationHub`, hosted
   service'ler, exception middleware.
 
 ### Modüller ve çözümler (2026-10-29)
@@ -166,9 +168,9 @@ durur. Ayrıntı: PROJECT_OVERVIEW.md § 10.
   reflection ile modül keşfi yapmayın. Frontend'deki `VITE_MODULES` bunun aynasıdır ve **ayrıca**
   ayarlanır.
 - **Modülün SignalR hub'ı varsa kaydı iki satırdır:** `.Add<Ad>Module(...)` servisleri, `app.Map<Ad>Module(...)`
-  hub'ı eşler (`Program.cs`, `MapHub<DiagramHub>`'ın yanında); ikisi de `Enabled`'a bakar. Hub'lar
+  hub'ı eşler (`Program.cs`, `MapHub<AutomationHub>`'ın yanında); ikisi de `Enabled`'a bakar. Hub'lar
   controller'lar gibi otomatik keşfedilmez, kapalıyken eşlenmez → negotiate 404. Modül yayını **kendi tipli
-  hub'ıyla** yapar (`SignalizationHub` + `ISignalizationNotifier`, `DiagramHub` / `IDiagramNotifier` kalıbı);
+  hub'ıyla** yapar (`SignalizationHub` + `ISignalizationNotifier`, `AutomationHub` / `IAutomationNotifier` kalıbı);
   çekirdeğe genel, string konulu bir yayın altyapısı eklemeyin (2026-09-17 kararı).
 - `dotnet ef` tasarım zamanında `Development` ortamını kullanır; modül orada açık olduğu için
   `--context SignalizationDbContext` komutları çalışır. Modülü Development'ta kapatırsanız EF
@@ -317,7 +319,7 @@ durur. Ayrıntı: PROJECT_OVERVIEW.md § 10.
   (2026-10-26, kullanıcı kararı — 2026-09-11'deki "modüle rate limit yok" kararının yerine):** taban sınıf
   (`SignalizationControllerBase`, `RemoteDeskControllerBase`, `CameraManagementControllerBase`) `[EnableRateLimiting(RateLimiterKey.Default)]` taşır; politika adları bu yüzden
   Business'tadır (`Scadex.Business/Utils/RateLimiting/RateLimiterKey.cs` — modül WebAPI'ye referans veremez), politikaların kaydı yine
-  `Program.cs`'tedir. Yeni modül tabanı da aynı özniteliği taşır. **Hub'lar bilerek dışarıdadır** (`DiagramHub`, `SignalizationHub`,
+  `Program.cs`'tedir. Yeni modül tabanı da aynı özniteliği taşır. **Hub'lar bilerek dışarıdadır** (`AutomationHub`, `SignalizationHub`,
   `ViewerHub` `[DisableRateLimiting]`): WebSocket yoksa SignalR uzun yoklamaya düşer, her mesaj bir HTTP isteği olur ve 60 Hz uzaktan
   girdi sınıra takılırdı. İstisna `PcHub` negotiate'idir (her ağdan bağlantı alan saha cihazı ucu; IP politikası modülün kaydında).
 
@@ -534,7 +536,7 @@ Bunlar tek bir dosyaya bakarak görülemez; gerekçeleri PROJECT_OVERVIEW.md §5
 | `src/hooks/` | TanStack Query sarmalayıcıları (`use-diagram-editor`, `use-diagram-live`, …) |
 | `src/lib/diagram/` | Tuval matematiği: waypoint, hizalama, pin tarafı, RF node/edge dönüşümü |
 | `src/lib/media/` | `whep.ts` — medya geçidi (MediaMTX) WHEP istemcisi; kamera modülü ve RemoteDesk ortak kullanır. Kamera oturumu / stream bütçesi / kare yakalama `modules/cameramanagement/lib/`'tedir |
-| `src/lib/signalr/` | `diagram-hub.ts` — `/hubs/diagram` istemcisi |
+| `src/lib/signalr/` | `automation-hub.ts` — `/hubs/automation` istemcisi |
 | `src/views/{auth,app,admin}/` | Ekranlar; `src/layouts/` bunları sarar |
 | `src/modules/` | Modüller ve çözümler (`cameramanagement`, `remotedesk`, `signalization`). `index.ts > REGISTRY` + `VITE_MODULES` tek birleştirme noktası; her modülün manifestosu (`AppModule`) rota/menü/layout eklentisi verir, ekranları `lazy`. Modül kendi `api/ models/ hooks/ views/` klasörlerini taşır, sorgu anahtarları `['signalization', …]` / `['camera', …]` altında. Çözüm bağımlı olduğu modülü import edebilir (signalization → cameramanagement), tersi ve modül ↔ modül olmaz |
 
@@ -619,7 +621,7 @@ Bir şeyin çalıştığını varsaymadan önce doğrulayın:
   `User.IdentityCardId`'siyle ham string olarak eşlenir ve sonuç gözlemcilere iletilir. Tanımsız
   kart SCADA için hata değildir (200). `IdentityCardId` aktif kullanıcılar arasında tekildir
   (`IX_User_IdentityCardId`, filtreli); `""` sunucuda `null`'a çekilir — çekmezseniz ikinci boş
-  kart 500 üretir. **Kart tanımlama (2026-10-13) çekirdektedir:** her okuma gözlemcilerden önce `DiagramHub`'a `CardRead` olarak
+  kart 500 üretir. **Kart tanımlama (2026-10-13) çekirdektedir:** her okuma gözlemcilerden önce `AutomationHub`'a `CardRead` olarak
   yayınlanır, Otomasyonlar → "Kart tanımlama" penceresi dinler; atama `PUT /api/User/{id}/identity-card` (`AssignIdentityCardAsync`, yalnızca
   kart alanı — `PUT /api/User` tüm alanları ezer). Pencere okumayı modüllerden **bilerek** saklamaz/baypas etmez (kullanıcı kararı).
 - **`IpAddress` ve ek tablo alanları (kimlik bilgileri, kart MAC'i / PC sırrı) diyagramın cihaz uçlarıyla yazılır** (`DeviceCreateRequest` /

@@ -14,7 +14,7 @@ import { useScadaSync } from '@/hooks/use-automations';
 import { useCanvasSettings } from '@/hooks/use-canvas-settings';
 import type { DiagramActivity } from '@/hooks/use-diagram-editor';
 import { useLiveAutomation } from '@/lib/diagram/live-store';
-import type { HubStatus } from '@/lib/signalr/diagram-hub';
+import type { HubStatus } from '@/lib/signalr/automation-hub';
 import { cn } from '@/lib/utils';
 import { setMode } from '@/store/reducers/diagramSlice';
 import { LiveIndicator } from './live-indicator';

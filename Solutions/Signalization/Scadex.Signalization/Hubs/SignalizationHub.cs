@@ -6,7 +6,7 @@ namespace Scadex.Signalization.Hubs;
 
 /// <summary>
 /// Sinyalizasyon modulunun canli yayini — <c>/hubs/signalization</c>, yalnizca modul acikken eslenir
-/// (<see cref="ServiceRegistration.MapSignalizationModule"/>). Cekirdegin <c>DiagramHub</c>'i ile ayni kalip.
+/// (<see cref="ServiceRegistration.MapSignalizationModule"/>). Cekirdegin <c>AutomationHub</c>'i ile ayni kalip.
 /// </summary>
 [Authorize]
 [DisableRateLimiting]
@@ -38,7 +38,7 @@ public class SignalizationHub : Hub<ISignalizationHubClientContract>
     /// <summary>
     /// TEK kabinin cikis durumlari (<c>SignalCabinetStateChanged</c>). Oturum yayininin aksine burada kabin bazli grup VARDIR:
     /// sanal kabin ekrani tek kabine bakar, butun kurulumun kilit/siren trafigini dinlemesi gereksizdir.
-    /// Cekirdegin <c>DiagramHub</c>'i ile ayni grup adlandirmasi.
+    /// Cekirdegin <c>AutomationHub</c>'i ile ayni grup adlandirmasi.
     /// </summary>
     public static string CabinetGroupName(Guid cabinetId) => $"cabinet:{cabinetId}";
 

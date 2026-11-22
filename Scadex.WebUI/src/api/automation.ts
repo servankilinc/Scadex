@@ -37,7 +37,7 @@ export async function getAutomationStatusBreakdown(id: string): Promise<Automati
 }
 
 /**
- * "Kartı oku": otomasyonun kartını okuyup (`GET {ScadaBaseUrl}/status`) farklı çıkan kanal değerlerini yazar. Değerler tuvale `DiagramHub`
+ * "Kartı oku": otomasyonun kartını okuyup (`GET {ScadaBaseUrl}/status`) farklı çıkan kanal değerlerini yazar. Değerler tuvale `AutomationHub`
  * ile gelir; yanıt yalnızca özettir. Kart yanıt vermezse / hata dönerse / SCADA kapalıysa hata (ProblemDetails) döner. `ViewDiagram`.
  */
 export async function syncAutomationFromScada(id: string): Promise<ScadaSyncResultDto> {

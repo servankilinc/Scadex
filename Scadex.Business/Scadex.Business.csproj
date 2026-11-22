@@ -10,8 +10,4 @@
     <ProjectReference Include="..\Scadex.DataAccess\Scadex.DataAccess.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Utils\DiagramNotifier\" />
-  </ItemGroup>
-
 </Project>

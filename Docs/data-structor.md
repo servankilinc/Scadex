@@ -334,7 +334,7 @@ flowchart LR
         SC -->|"POST /api/Scada/ingest (DeviceId: MAC)<br/>{type, channelNumber, value}"| ING["ChannelEventService<br/>.IngestAsync"]
         ING --> CV["IoChannel.CurrentValue<br/>Device.LastSeen / Status<br/>ControlCard.ScadaLastIngestAt"]
         ING -->|"yalnızca DİJİTAL giriş<br/>ve değer değiştiyse"| CE["ChannelEvent"]
-        CV --> HUB["SignalR /hubs/diagram"]
+        CV --> HUB["SignalR /hubs/automation"]
         HUB --> UI["Canvas — live-store"]
     end
 
@@ -852,7 +852,7 @@ NotificationChannelType  Email=0, SMS=1, Webhook=2, Telegram=3, PushNotification
 3. **`IsSecret` gerçekten korunmalı.** `NotificationChannelSetting.Value` bir SMTP parolası taşıyabilir. **Kameradaki "düz metin" kararı buraya taşınmamalıdır**: kamera kapalı ağda, bildirim kanalı dış dünyaya açılıyor. `IsSecret = true` satırlar okuma DTO'sunda maskelenmeli. `(ChannelId, Key)` unique olmalı ve `Key` SQL ayrılmış sözcüğü olduğu için kolona `SettingKey` diye eşlenmeli.
 4. **Gönderim kuyruk + hosted service** olmalı; workflow adımını bir SMTP zaman aşımıyla bloke etmeyin.
 5. Alarm kabulü için modülle birlikte yeni bir `Permission` değeri eklenir (3 boş kalır, yeniden kullanılmaz).
-6. Canlı alarm rozeti için `IDiagramNotifier`'a yeni olay eklenebilir — ama kamera çekiminde olduğu gibi **polling yeterliyse polling tercih edilmelidir**; o port diyagram telemetrisi içindir.
+6. Canlı alarm rozeti için `IAutomationNotifier`'a yeni olay eklenebilir — ama kamera çekiminde olduğu gibi **polling yeterliyse polling tercih edilmelidir**; o port otomasyon telemetrisi içindir.
 
 ---
 

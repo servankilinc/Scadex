@@ -17,14 +17,14 @@ public partial class DeviceCommandService : IDeviceCommandService
     private readonly IValidationService _validationService;
     private readonly IMapper _mapper;
     private readonly IScadaCommandGateway _scadaCommandGateway;
-    private readonly IDiagramNotifier _notifier;
+    private readonly IAutomationNotifier _notifier;
     private readonly IHttpContextManager _httpContextManager;
     private readonly ILogger<DeviceCommandService> _logger;
     private readonly IOutputPolarityResolver _polarityResolver;
     private readonly IEnumerable<IScadaEventObserver> _observers;
     private readonly IAutomationStatusService _automationStatusService;
 
-    public DeviceCommandService(IUnitOfWork unitOfWork, IValidationService validationService, IMapper mapper, IScadaCommandGateway scadaCommandGateway, IDiagramNotifier notifier, IHttpContextManager httpContextManager, ILogger<DeviceCommandService> logger, IOutputPolarityResolver polarityResolver, IEnumerable<IScadaEventObserver> observers, IAutomationStatusService automationStatusService)
+    public DeviceCommandService(IUnitOfWork unitOfWork, IValidationService validationService, IMapper mapper, IScadaCommandGateway scadaCommandGateway, IAutomationNotifier notifier, IHttpContextManager httpContextManager, ILogger<DeviceCommandService> logger, IOutputPolarityResolver polarityResolver, IEnumerable<IScadaEventObserver> observers, IAutomationStatusService automationStatusService)
     {
         _unitOfWork = unitOfWork;
         _validationService = validationService;

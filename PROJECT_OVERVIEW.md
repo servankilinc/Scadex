@@ -79,7 +79,7 @@ bunları sırayla çağırır.
 | **Model** | Entity'ler (`Entities/`), lifecycle arayüzleri (`Core/Model/IEntity.cs`), DTO'lar (`Dtos/<Aggregate>/{Commands,Queries}/`), `Enums/EntityEnums.cs` |
 | **DataAccess** | `AppDbContext` (Identity tabanlı), generic `RepositoryBase`, entity başına repository, tüm repository'leri + transaction'ı taşıyan `IUnitOfWork`, üç `SaveChanges` interceptor'ı |
 | **Business** | Aggregate başına bir servis (`Abstract/I*Service.cs` + `Concrete/*Service.cs`), `Result<T>` döner, `IValidationService` ile doğrular, AutoMapper `ProjectTo` ile projeksiyon yapar; dış dünyaya açılan gateway'ler `Utils/` altında |
-| **WebAPI** | `BaseController`'dan türeyen ince controller'lar, `DiagramHub`, hosted service'ler, exception middleware |
+| **WebAPI** | `BaseController`'dan türeyen ince controller'lar, `AutomationHub`, hosted service'ler, exception middleware |
 
 **Büyük servisler partial sınıflara bölünür, `#region` ile değil — gruplama birimi dosyadır:**
 `CameraMediaService.cs` + `.Streaming` + `.Snapshot` + `.Capture` (CameraManagement modülü),
@@ -101,7 +101,7 @@ Artık her dosya bir uç ailesidir ve dosyalar arasında paylaşılan bağlam yo
 | Runtime | .NET 10 (`net10.0`) |
 | Veritabanı | SQL Server + EF Core 10 |
 | Kimlik | ASP.NET Core Identity (`IdentityDbContext<User, Role, Guid>`) + JWT + refresh token |
-| Gerçek zaman | SignalR — `/hubs/diagram` (çekirdek), `/hubs/signalization` (sinyalizasyon modülü, açıksa) |
+| Gerçek zaman | SignalR — `/hubs/automation` (çekirdek), `/hubs/signalization` (sinyalizasyon modülü, açıksa) |
 | API dokümanı | OpenAPI + Scalar UI |
 | Doğrulama | FluentValidation 12 |
 | Mapping | AutoMapper 14 |
@@ -365,8 +365,8 @@ Kuyruk yok, retry yok — tekrarlanan bir röle darbesi, başarısız bir komutt
   `IdentityCardId IS NOT NULL AND IsActive = 1`), pasif kullanıcının kartı devredilebilir. Servis
   `""`'ı `null`'a çeker ve çakışmayı DB kısıtından önce 400 ile yakalar (`errors.IdentityCardId`).
   Kullanıcı ekranında (`/admin/users`) ya da Otomasyonlar → "Kart tanımlama" ile yazılır.
-- **Kart tanımlama (2026-10-13, çekirdek).** Her okuma, gözlemcilerden bağımsız ve onlardan ÖNCE `DiagramHub` otomasyon grubuna
-  `CardRead(automationId, { automationId, cardId, userId, userFullName, occurredAtUtc })` olarak yayınlanır (`IDiagramNotifier.CardReadAsync`).
+- **Kart tanımlama (2026-10-13, çekirdek).** Her okuma, gözlemcilerden bağımsız ve onlardan ÖNCE `AutomationHub` otomasyon grubuna
+  `CardRead(automationId, { automationId, cardId, userId, userFullName, occurredAtUtc })` olarak yayınlanır (`IAutomationNotifier.CardReadAsync`).
   Otomasyonlar ekranındaki (`/automations`) "Kart tanımlama" penceresi bunu dinler: tanımlı kartta sahibini gösterir, tanımsız kartı aranabilir
   listeden aktif bir kullanıcıya atar. Atama `PUT /api/User/{id}/identity-card` `{ identityCardId, replaceExisting }` →
   `IUserService.AssignIdentityCardAsync`: yalnızca kart alanını yazar (`PUT /api/User` tüm alanları ezer), tekillik kontrolü aynı;
@@ -423,7 +423,7 @@ yanıtımızı beklerken aynı kartın web sunucusunu çağırmak tek iş parça
   kuralla aynı (başarı = temas, `NoResponse` = Offline); retry yok. Zaman aşımı komutla ortak: `IScadaCommandGateway.RequestTimeout`
   (kontrol kartının `ScadaCommandTimeoutMs`'i, 5 sn – 3 dk).
   **Çağıranlar:** diyagram araç çubuğundaki **"Kartı oku"** (`POST /api/Automation/{id}/scada-sync`, `ViewDiagram` — sahaya komut gitmez;
-  yanıt yalnızca özet `ScadaSyncResultDto`, değerler tuvale `DiagramHub`'dan gelir; SCADA'sı kapalı otomasyonda düğme yok) ve izleme turu
+  yanıt yalnızca özet `ScadaSyncResultDto`, değerler tuvale `AutomationHub`'dan gelir; SCADA'sı kapalı otomasyonda düğme yok) ve izleme turu
   (kontrol kartında izleme açıksa).
   **Çıkış sapması kalıcıdır:** okuma bir çıkışı kayıtlı değerden (son komut) farklı bulursa `ChannelEvent` satırı yazılır
   (`Source = Sync`, önceki değer = son komut, yeni değer = kartın bildirdiği) ve `Warning` günlüğe düşer; Olaylar ekranında
@@ -537,18 +537,18 @@ karşılaştırır (bilinçli olarak böyle bırakıldı). Sonuç: `PingInterval
 (`Monitoring:SweepIntervalSeconds`, 30 sn) tam katıysa hedef bir tur daha bekler (60 sn → fiilen 90 sn,
 300 sn → 330 sn), değilse tur aralığının katına yukarı yuvarlanır.
 
-**SignalR:** `/hubs/diagram`, grup `automation:{automationId}`, istemci `Subscribe(automationId)` /
+**SignalR:** `/hubs/automation`, grup `automation:{automationId}`, istemci `Subscribe(automationId)` /
 `Unsubscribe(automationId)` çağırır. Olaylar: `ChannelValuesChanged`, `DeviceStatusChanged`,
 `AutomationStatusChanged`, `CommandCompleted`. **Özet grubu `automations` (2026-09-24):**
 `SubscribeAutomations()` / `UnsubscribeAutomations()`; bu gruba yalnızca `AutomationStatusChanged` gider, o da
-yalnızca otomasyon durumu **değişince** (`IDiagramNotifier.AutomationStatusChangedForAllAsync`; otomasyon grubu ise
+yalnızca otomasyon durumu **değişince** (`IAutomationNotifier.AutomationStatusChangedForAllAsync`; otomasyon grubu ise
 `AutomationStatusChangedAsync` ile her ingest'te `LastSeen` için alır). Ana sayfa
 haritası ve otomasyon listesi (`useAutomationOverviewLive`) olay gelince otomasyon listesini tazeler. Hub, REST ile **aynı** JSON ayarlarını kullanır
-(`ProjectJsonOptions`) ki tip aynaları tutsun. İş katmanı `IDiagramNotifier` üzerinden
+(`ProjectJsonOptions`) ki tip aynaları tutsun. İş katmanı `IAutomationNotifier` üzerinden
 yayınlar; SignalR implementasyonu WebAPI'dedir.
 
 Canlı yayın **hub başına tipli sözleşme** kalıbıyla yapılır: `Hub<IXHubClientContract>` + iş katmanında
-`IXNotifier` + frontend'de kendi istemcisi (`diagram-hub.ts`). Merkezî, konu/olay adı string'iyle çalışan genel
+`IXNotifier` + frontend'de kendi istemcisi (`automation-hub.ts`). Merkezî, konu/olay adı string'iyle çalışan genel
 bir yayın altyapısı **bilinçli olarak yoktur** (2026-09-17 kararı — bir kez eklendi ve geri alındı). Müşteri
 modülü yayın gerekiyorsa kendi hub'ını aynı kalıpla taşır (bkz. §10, `/hubs/signalization`).
 
@@ -1270,7 +1270,7 @@ yoklama 404'te kendini durdurur.
   (sekme arka plandayken de) yoklar ve `hasAlert` taşıyan her açık oturum için **oturum başına bir
   kez** kalıcı bir bildirim çıkarır ("Detay" eylemiyle). Onay yok; bildirimi kapatmak bayrağa
   dokunmaz.
-- **Canlı yayın (2026-09-17): `/hubs/signalization`** — çekirdeğin `DiagramHub` / `IDiagramNotifier`
+- **Canlı yayın (2026-09-17): `/hubs/signalization`** — çekirdeğin `AutomationHub` / `IAutomationNotifier`
   kalıbının modüldeki karşılığı: `SignalizationHub : Hub<ISignalizationHubClientContract>`,
   `ISignalizationNotifier` / `SignalizationNotifier` (singleton). Grup `sessions`; istemci
   `SubscribeSessions()` / `UnsubscribeSessions()` çağırır, olay `OperatorSessionChanged { sessionId,
@@ -1280,7 +1280,7 @@ yoklama 404'te kendini durdurur.
     eklenen/güncellenen her kayıttan **sonra** yapar. Motorun ~15 kayıt noktasına tek tek satır eklemek
     yerine interceptor seçildi — yeni kayıt noktası yayını unutamaz.
   - Olay bir **bildirimdir**: istemci veriyi HTTP'den yeniden okur. Frontend istemcisi
-    `modules/signalization/signalr/signalization-hub.ts` (`diagram-hub.ts` kalıbı + ilk bağlantı için
+    `modules/signalization/signalr/signalization-hub.ts` (`automation-hub.ts` kalıbı + ilk bağlantı için
     artan aralıklı yeniden deneme + negotiate 404'te durma; sanal kabin için kabin bazlı abonelik de aynı istemcidedir).
     `use-session-realtime` (layout eklentisi)
     olayları 250 ms'lik pencerede toplayıp açık oturum, geçmiş ve değişen oturum detayı sorgularını
@@ -1297,7 +1297,7 @@ yoklama 404'te kendini durdurur.
     girişleri hem motora hem `SignalRealtimeQueue`'ya, çıkışları yalnızca `SignalRealtimeQueue`'ya bırakır;
     `SignalRealtimeWorker` kanalı kapı/siren/aydınlatma/kilide eşleyip yayınlar (eşleşmeyen kanal atlanır).
     Kuyruk motorunkinden **ayrıdır**: motor bir SCADA komutunu 5-180 sn beklerken ekran onun arkasında beklemez.
-    Sanal kabin çekirdeğin `/hubs/diagram`'ına **bağlanmaz** ve **hiç yoklamaz**.
+    Sanal kabin çekirdeğin `/hubs/automation`'ına **bağlanmaz** ve **hiç yoklamaz**.
   - Olaylar **veriyi taşır**: istemci `live` sorgusunu yeniden okumaz, önbelleği `setQueryData` ile yamalar
     (oturum olayının "bildirim, HTTP'den oku" kuralından farklı). Yeniden bağlanmada bir kez tazeler.
   - Eski `SignalStateRealtimeInterceptor` kaldırıldı: yayınladığı `Signal*State` satırları artık yok.

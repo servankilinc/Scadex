@@ -2,7 +2,12 @@ using Scadex.Model.Realtime.Notifications;
 
 namespace Scadex.Business.Utils.Realtime.Notifiers;
 
-public interface IDiagramNotifier
+/// <summary>
+/// Çekirdek otomasyonun canlı yayını (<c>/hubs/automation</c>, grup <c>automation:{id}</c> + özet grubu <c>automations</c>).
+/// Diyagramla sınırlı değildir: diyagram ekranı, ana sayfa haritası / otomasyon listesi, harita "Durum nedeni" paneli ve
+/// "Kart tanımlama" penceresi aynı yayını dinler. Uygulama hata FIRLATMAZ — yayın başarısızlığı loglanır, iş akışını kesmez.
+/// </summary>
+public interface IAutomationNotifier
 {
     Task ChannelValuesChangedAsync(Guid automationId, IReadOnlyList<ChannelValueChangeNotify> changes, CancellationToken cancellationToken = default);
 

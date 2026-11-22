@@ -628,7 +628,7 @@ Signalization modülünün kalıbı birebir izlenir (CLAUDE.md § "Müşteri mod
 
 - `Modules:RemoteDesk:Enabled` (tanımsız = kapalı; `appsettings.json`'da `false`,
   `appsettings.Development.json`'da `true`). `Program.cs` → `AddControllers()` zincirinde
-  `.AddRemoteDeskModule(configuration)` (servisler + ApplicationPart çıkarma) ve `MapHub<DiagramHub>` yanında
+  `.AddRemoteDeskModule(configuration)` (servisler + ApplicationPart çıkarma) ve `MapHub<AutomationHub>` yanında
   `app.MapRemoteDeskModule(...)` (`/hubs/remote-desk/pc`, sonra `/hubs/remote-desk/viewer`).
 - Frontend aynası: `VITE_MODULES=signalization,remotedesk`, `src/modules/remotedesk/`.
 - Kendi context'i: `RemoteDeskDbContext`, şema `remotedesk`, `remotedesk.__EFMigrationsHistory`.

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { automationKeys } from '@/api/query-keys';
-import { subscribeToAutomationOverview, useHubStatus } from '@/lib/signalr/diagram-hub';
+import { subscribeToAutomationOverview, useHubStatus } from '@/lib/signalr/automation-hub';
 
 /**
  * Otomasyon listesini (`automationKeys.list()`) otomasyon DURUMU değişince tazeler — ana sayfa haritası, rozet sayaçları ve otomasyon

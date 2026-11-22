@@ -3,7 +3,7 @@ import type { CommandStatus } from '@/models/enums';
 /**
  * Ayna: Scadex.Model/Scada/Queries/ScadaSyncResultDto.cs
  *
- * "Kartı oku"nun özeti (`POST /api/Automation/{id}/scada-sync`). Değişen değerlerin kendisi burada DEĞİL: sunucu onları `DiagramHub`
+ * "Kartı oku"nun özeti (`POST /api/Automation/{id}/scada-sync`). Değişen değerlerin kendisi burada DEĞİL: sunucu onları `AutomationHub`
  * `ChannelValuesChanged` ile yayınlar, tuval canlı akıştan güncellenir.
  *
  * **200 "kart okundu" DEMEK DEĞİLDİR** (komut sonucuyla aynı sözleşme): kart hata döndürdüyse ya da yanıt vermediyse yine 200 gelir,

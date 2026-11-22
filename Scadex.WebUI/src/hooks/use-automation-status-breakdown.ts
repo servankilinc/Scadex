@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getAutomationStatusBreakdown } from '@/api/automation';
 import { automationKeys } from '@/api/query-keys';
-import { subscribeToAutomation, useHubStatus } from '@/lib/signalr/diagram-hub';
+import { subscribeToAutomation, useHubStatus } from '@/lib/signalr/automation-hub';
 import type { AutomationStatusBreakdownDto } from '@/models/automation';
 
 /**

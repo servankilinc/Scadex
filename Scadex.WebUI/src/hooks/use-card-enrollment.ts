@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { subscribeToAutomation, useHubStatus } from '@/lib/signalr/diagram-hub';
+import { subscribeToAutomation, useHubStatus } from '@/lib/signalr/automation-hub';
 import type { CardReadNotify } from '@/models/realtime';
 
 /** Pencerede gösterilen okuma. `seq` her okumada artar: aynı kart tekrar okutulunca da ekran (seçim vb.) sıfırlansın. */
@@ -12,7 +12,7 @@ let readSeq = 0;
 const ignore = () => {};
 
 /**
- * Otomasyonlar → "Kart tanımlama" penceresinin kaynağı: otomasyonun `CardRead` yayınını dinler (`/hubs/diagram`, diyagram ekranıyla aynı
+ * Otomasyonlar → "Kart tanımlama" penceresinin kaynağı: otomasyonun `CardRead` yayınını dinler (`/hubs/automation`, diyagram ekranıyla aynı
  * sayaçlı abonelik). Okumayı yalnızca izler — modüller (ör. sinyalizasyon motoru) okumayı her zamanki gibi işler. Yalnızca SON okuma tutulur.
  */
 export function useCardEnrollment(automationId: string) {

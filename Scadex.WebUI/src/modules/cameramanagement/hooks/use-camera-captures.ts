@@ -13,7 +13,7 @@ const PENDING_POLL_MS = 2000;
  * Bir kameranın çekim geçmişi.
  *
  * **Klip tamamlanması SignalR ile DEĞİL, yoklamayla öğreniliyor.** Hub
- * (`IDiagramNotifier` / `DiagramHub`) diyagram telemetrisi için var; ona bir
+ * (`IAutomationNotifier` / `AutomationHub`) otomasyon telemetrisi için var; ona bir
  * kamera olayı eklemek iyi adlandırılmış bir sınırı bulandırırdı. Klip
  * saniyeler süren, tek kullanıcıyı ilgilendiren, nadir bir olay — kalıcı bir
  * hub sözleşmesi genişletmesini hak etmiyor.

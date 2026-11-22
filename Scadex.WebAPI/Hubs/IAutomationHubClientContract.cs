@@ -3,7 +3,7 @@ using Scadex.Model.Realtime.Notifications;
 namespace Scadex.WebAPI.Hubs;
 
 /// <summary> Hub'in Client arayüzü, Client'lara hangi mesajların gönderilebileceğini tanımlıyorum. </summary>
-public interface IDiagramHubClientContract
+public interface IAutomationHubClientContract
 {
     Task ChannelValuesChanged(Guid automationId, IReadOnlyList<ChannelValueChangeNotify> changes);
 

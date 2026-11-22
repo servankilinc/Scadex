@@ -2,7 +2,7 @@
 import type { CommandStatus, DeviceStatus } from '@/models/enums';
 
 /**
- * `/hubs/diagram` üzerinden sunucudan gelen olayların gövdeleri.
+ * `/hubs/automation` üzerinden sunucudan gelen olayların gövdeleri.
  *
  * Hub olayları REST yanıtlarıyla **aynı** serializer'dan geçiyor
  * (`AddJsonProtocol` + `ApiJsonOptions.Apply`), dolayısıyla casing ve sayısal enum
@@ -80,7 +80,7 @@ export interface CardReadNotify {
  * Tek yerde sabitlenmeleri, en azından yazım hatasının tek bir yerde olmasını
  * sağlar ve dinleyici tarafında derleyici desteği verir.
  */
-export const DiagramHubEvents = {
+export const AutomationHubEvents = {
   channelValuesChanged: 'ChannelValuesChanged',
   deviceStatusChanged: 'DeviceStatusChanged',
   automationStatusChanged: 'AutomationStatusChanged',
@@ -89,7 +89,7 @@ export const DiagramHubEvents = {
 } as const;
 
 /** İstemcinin çağırdığı hub metotları. */
-export const DiagramHubMethods = {
+export const AutomationHubMethods = {
   subscribe: 'Subscribe',
   unsubscribe: 'Unsubscribe',
   /** Tüm otomasyonların durum özeti (harita, otomasyon listesi). Bu gruba yalnızca `AutomationStatusChanged` gider, o da durum DEĞİŞİNCE. */

@@ -4,7 +4,7 @@ using static Scadex.Model.Enums.EntityEnums;
 namespace Scadex.Model.Scada.Queries;
 
 /// <summary>
-/// Karttan okuma (<c>GET /status</c>) ile otomasyonun kanallarını senkronlamanın özeti. Değişen değerler ayrıca <c>DiagramHub</c>'dan yayınlanır.
+/// Karttan okuma (<c>GET /status</c>) ile otomasyonun kanallarını senkronlamanın özeti. Değişen değerler ayrıca <c>AutomationHub</c>'dan yayınlanır.
 /// Komut sonucuyla aynı sözleşme: kartın kendisinden gelen başarısızlık (<see cref="CommandStatus.Failed"/> / <see cref="CommandStatus.NoResponse"/>)
 /// HATA DEĞİLDİR, <see cref="Status"/>'te döner — izleme turu "kart cevap verdi ama okuyamadı" ile "kart yok"u bu sayede ayırır.
 /// </summary>

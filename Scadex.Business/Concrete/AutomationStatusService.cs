@@ -19,10 +19,10 @@ public partial class AutomationStatusService : IAutomationStatusService
 
     private readonly IUnitOfWork _unitOfWork;
     private readonly IValidationService _validationService;
-    private readonly IDiagramNotifier _notifier;
+    private readonly IAutomationNotifier _notifier;
     private readonly ILogger<AutomationStatusService> _logger;
 
-    public AutomationStatusService(IUnitOfWork unitOfWork, IValidationService validationService, IDiagramNotifier notifier, ILogger<AutomationStatusService> logger)
+    public AutomationStatusService(IUnitOfWork unitOfWork, IValidationService validationService, IAutomationNotifier notifier, ILogger<AutomationStatusService> logger)
     {
         _unitOfWork = unitOfWork;
         _validationService = validationService;

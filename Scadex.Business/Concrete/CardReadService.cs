@@ -17,16 +17,16 @@ public class CardReadService : ICardReadService
     private readonly IValidationService _validationService;
     private readonly IEnumerable<IScadaEventObserver> _observers;
     private readonly IAutomationStatusService _automationStatusService;
-    private readonly IDiagramNotifier _diagramNotifier;
+    private readonly IAutomationNotifier _notifier;
     private readonly ILogger<CardReadService> _logger;
 
-    public CardReadService(IUnitOfWork unitOfWork, IValidationService validationService, IEnumerable<IScadaEventObserver> observers, IAutomationStatusService automationStatusService, IDiagramNotifier diagramNotifier, ILogger<CardReadService> logger)
+    public CardReadService(IUnitOfWork unitOfWork, IValidationService validationService, IEnumerable<IScadaEventObserver> observers, IAutomationStatusService automationStatusService, IAutomationNotifier notifier, ILogger<CardReadService> logger)
     {
         _unitOfWork = unitOfWork;
         _validationService = validationService;
         _observers = observers;
         _automationStatusService = automationStatusService;
-        _diagramNotifier = diagramNotifier;
+        _notifier = notifier;
         _logger = logger;
     }
 
@@ -70,7 +70,7 @@ public class CardReadService : ICardReadService
         var occurredAtUtc = request.TimestampUtc ?? now;
 
         // 4.1) Otomasyonu izleyen ekranlara yayınlanır (Kart tanımlama için kullanılır)
-        await _diagramNotifier.CardReadAsync(automation.Id, new CardReadNotify
+        await _notifier.CardReadAsync(automation.Id, new CardReadNotify
         {
             AutomationId = automation.Id,
             CardId = request.CardId,

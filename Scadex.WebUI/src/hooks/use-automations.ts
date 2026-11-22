@@ -69,7 +69,7 @@ export function useUpdateAutomation() {
 
 /**
  * Diyagramdaki "Kartı oku" (`POST /api/Automation/{id}/scada-sync`). Önbellek GÜNCELLENMEZ: değişen kanal değerleri sunucudan
- * `DiagramHub` `ChannelValuesChanged` ile tuvale gelir, kontrol modülünün durumu da aynı yoldan. Burada yalnızca özet bildirilir.
+ * `AutomationHub` `ChannelValuesChanged` ile tuvale gelir, kontrol modülünün durumu da aynı yoldan. Burada yalnızca özet bildirilir.
  *
  * **`onSuccess` "kart okundu" DEMEK DEĞİLDİR** (`useSendCommand` ile aynı): kartın hatası / yanıtsızlığı 200 + `status` ile gelir.
  * Yanıt yoksa sunucu kontrol modülünü Offline'a çeker.

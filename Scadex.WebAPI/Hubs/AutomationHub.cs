@@ -6,7 +6,7 @@ namespace Scadex.WebAPI.Hubs;
 
 [Authorize]
 [DisableRateLimiting]
-public class DiagramHub : Hub<IDiagramHubClientContract>
+public class AutomationHub : Hub<IAutomationHubClientContract>
 {
     public static string GroupName(Guid automationId) => $"automation:{automationId}";
 

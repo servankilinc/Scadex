@@ -68,7 +68,7 @@ export function useSignalCabinetCommand(cabinetId: string) {
 }
 
 /**
- * Ekranın canlılığı — TEK kaynak modülün `/hubs/signalization`'ı, **hiçbir yoklama yoktur**. Çekirdeğin `/hubs/diagram`'ına
+ * Ekranın canlılığı — TEK kaynak modülün `/hubs/signalization`'ı, **hiçbir yoklama yoktur**. Çekirdeğin `/hubs/automation`'ına
  * bağlanılmaz: sunucu çekirdeğin kanal değişimlerini (`IScadaEventObserver`) kapı/siren/aydınlatma/kilide eşleyip anlamlı
  * olaylar olarak yayınlar.
  *

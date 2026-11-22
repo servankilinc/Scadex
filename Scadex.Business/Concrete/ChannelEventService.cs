@@ -26,7 +26,7 @@ public partial class ChannelEventService : IChannelEventService
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IValidationService _validationService;
-    private readonly IDiagramNotifier _notifier;
+    private readonly IAutomationNotifier _notifier;
     private readonly IAutomationStatusService _automationStatusService;
     private readonly ILogger<ChannelEventService> _logger;
     private readonly IMapper _mapper;
@@ -34,7 +34,7 @@ public partial class ChannelEventService : IChannelEventService
     private readonly IOutputPolarityResolver _polarityResolver;
     private readonly IScadaCommandGateway _scadaCommandGateway;
 
-    public ChannelEventService(IUnitOfWork unitOfWork, IValidationService validationService, IDiagramNotifier notifier, IAutomationStatusService automationStatusService, ILogger<ChannelEventService> logger, IMapper mapper, IEnumerable<IScadaEventObserver> observers, IOutputPolarityResolver polarityResolver, IScadaCommandGateway scadaCommandGateway)
+    public ChannelEventService(IUnitOfWork unitOfWork, IValidationService validationService, IAutomationNotifier notifier, IAutomationStatusService automationStatusService, ILogger<ChannelEventService> logger, IMapper mapper, IEnumerable<IScadaEventObserver> observers, IOutputPolarityResolver polarityResolver, IScadaCommandGateway scadaCommandGateway)
     {
         _unitOfWork = unitOfWork;
         _validationService = validationService;

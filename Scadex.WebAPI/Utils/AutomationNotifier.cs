@@ -5,12 +5,12 @@ using Scadex.WebAPI.Hubs;
 
 namespace Scadex.WebAPI.Utils;
 
-public class DiagramNotifier : IDiagramNotifier
+public class AutomationNotifier : IAutomationNotifier
 {
-    private readonly IHubContext<DiagramHub, IDiagramHubClientContract> _hub;
-    private readonly ILogger<DiagramNotifier> _logger;
+    private readonly IHubContext<AutomationHub, IAutomationHubClientContract> _hub;
+    private readonly ILogger<AutomationNotifier> _logger;
 
-    public DiagramNotifier(IHubContext<DiagramHub, IDiagramHubClientContract> hub, ILogger<DiagramNotifier> logger)
+    public AutomationNotifier(IHubContext<AutomationHub, IAutomationHubClientContract> hub, ILogger<AutomationNotifier> logger)
     {
         _hub = hub;
         _logger = logger;
@@ -20,7 +20,7 @@ public class DiagramNotifier : IDiagramNotifier
     {
         try
         {
-            string groupName = DiagramHub.GroupName(automationId);
+            string groupName = AutomationHub.GroupName(automationId);
             await _hub.Clients.Group(groupName).ChannelValuesChanged(automationId, changes);
         }
         catch (Exception exception)
@@ -33,7 +33,7 @@ public class DiagramNotifier : IDiagramNotifier
     {
         try
         {
-            string groupName = DiagramHub.GroupName(automationId);
+            string groupName = AutomationHub.GroupName(automationId);
             await _hub.Clients.Group(groupName).DeviceStatusChanged(automationId, changes);
         }
         catch (Exception exception)
@@ -46,7 +46,7 @@ public class DiagramNotifier : IDiagramNotifier
     {
         try
         {
-            string groupName = DiagramHub.GroupName(change.AutomationId);
+            string groupName = AutomationHub.GroupName(change.AutomationId);
             await _hub.Clients.Group(groupName).AutomationStatusChanged(change);
         }
         catch (Exception exception)
@@ -59,7 +59,7 @@ public class DiagramNotifier : IDiagramNotifier
     {
         try
         {
-            await _hub.Clients.Group(DiagramHub.OverviewGroupName).AutomationStatusChanged(change);
+            await _hub.Clients.Group(AutomationHub.OverviewGroupName).AutomationStatusChanged(change);
         }
         catch (Exception exception)
         {
@@ -71,7 +71,7 @@ public class DiagramNotifier : IDiagramNotifier
     {
         try
         {
-            string groupName = DiagramHub.GroupName(automationId);
+            string groupName = AutomationHub.GroupName(automationId);
             await _hub.Clients.Group(groupName).CommandCompleted(automationId, change);
         }
         catch (Exception exception)
@@ -84,7 +84,7 @@ public class DiagramNotifier : IDiagramNotifier
     {
         try
         {
-            string groupName = DiagramHub.GroupName(automationId);
+            string groupName = AutomationHub.GroupName(automationId);
             await _hub.Clients.Group(groupName).CardRead(automationId, change);
         }
         catch (Exception exception)

@@ -3,7 +3,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Scadex.Business.Abstract;
 using Scadex.Business.Utils.CameraProtocolProfile.Resolver;
-using Scadex.Business.Utils.Realtime.EventObserver;
 using Scadex.Business.Utils.Realtime.EventObservers;
 using Scadex.Core.Utils.ResultPattern;
 using Scadex.Core.Utils.Validation;

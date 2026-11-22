@@ -36,7 +36,7 @@ public class AutomationController : BaseController
     #region Scada
     /// <summary>
     /// Diyagramdaki "Kartı oku": otomasyonun kartını okur (<c>GET {ScadaBaseUrl}/status</c>) ve farklı çıkan kanal değerlerini yazar; değişenler
-    /// <c>DiagramHub</c>'dan tuvale yayınlanır, yanıt yalnızca özettir. <c>ViewDiagram</c>: sahaya komut gitmez, yalnızca telemetri tazelenir.
+    /// <c>AutomationHub</c>'dan tuvale yayınlanır, yanıt yalnızca özettir. <c>ViewDiagram</c>: sahaya komut gitmez, yalnızca telemetri tazelenir.
     /// </summary>
     [HttpPost("{id:guid}/scada-sync")]
     [RequirePermission(Permission.ViewDiagram)]

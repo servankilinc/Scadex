@@ -1,7 +1,7 @@
 // Queries — sunucudan gelen canli olaylar
 export {
-  DiagramHubEvents,
-  DiagramHubMethods,
+  AutomationHubEvents,
+  AutomationHubMethods,
   type ChannelValueChangeNotify,
   type DeviceStatusChangeNotify,
   type AutomationStatusChangeNotify,

@@ -3,8 +3,8 @@ import { useSyncExternalStore } from 'react';
 import { API_BASE_URL } from '@/lib/axios-helper';
 import { getAccessToken } from '@/lib/auth-session';
 import {
-  DiagramHubEvents,
-  DiagramHubMethods,
+  AutomationHubEvents,
+  AutomationHubMethods,
   type AutomationStatusChangeNotify,
   type CardReadNotify,
   type ChannelValueChangeNotify,
@@ -13,7 +13,7 @@ import {
 } from '@/models/realtime';
 
 /**
- * `/hubs/diagram` bağlantısının YAŞAM DÖNGÜSÜ. Veriyle ilgilenmez — gelen olayı
+ * `/hubs/automation` bağlantısının YAŞAM DÖNGÜSÜ. Veriyle ilgilenmez — gelen olayı
  * kayıtlı dinleyicilere aktarır, telemetri `lib/diagram/live-store.ts`'te durur.
  *
  * **Tek bağlantı, sayaçlı abonelik.** Uygulama boyunca tek bir WebSocket açılır;
@@ -26,7 +26,7 @@ import {
 
 export type HubStatus = 'disconnected' | 'connecting' | 'connected' | 'reconnecting';
 
-export interface DiagramHubHandlers {
+export interface AutomationHubHandlers {
   onChannelValues: (changes: ChannelValueChangeNotify[]) => void;
   onDeviceStatus: (changes: DeviceStatusChangeNotify[]) => void;
   onAutomationStatus: (change: AutomationStatusChangeNotify) => void;
@@ -49,7 +49,7 @@ let closeTimer: number | null = null;
 
 /** Otomasyon başına abone sayısı. Sıfıra düşen otomasyondan çıkılır. */
 const automationRefCounts = new Map<string, number>();
-const handlerSets = new Set<DiagramHubHandlers>();
+const handlerSets = new Set<AutomationHubHandlers>();
 
 /**
  * "Tüm otomasyonlar" özetinin aboneleri (`SubscribeAutomations` grubu). Abonelik başına AYRI nesne: aynı fonksiyonla iki
@@ -92,7 +92,7 @@ export function useHubStatus(): HubStatus {
 
 function build(): HubConnection {
   const built = new HubConnectionBuilder()
-    .withUrl(`${API_BASE_URL}/hubs/diagram`, {
+    .withUrl(`${API_BASE_URL}/hubs/automation`, {
       // WebSocket el sıkışması Authorization HEADER'I TAŞIYAMAZ; SignalR token'ı
       // query string'e koyar ve sunucu onu `OnMessageReceived` ile oradan okur.
       // Fabrika olarak veriliyor, sabit değer olarak değil: yeniden bağlanmada
@@ -103,27 +103,27 @@ function build(): HubConnection {
     .configureLogging(import.meta.env.DEV ? LogLevel.Warning : LogLevel.Error)
     .build();
 
-  built.on(DiagramHubEvents.channelValuesChanged, (_automationId: string, changes: ChannelValueChangeNotify[]) => {
+  built.on(AutomationHubEvents.channelValuesChanged, (_automationId: string, changes: ChannelValueChangeNotify[]) => {
     for (const handlers of handlerSets) handlers.onChannelValues(changes);
   });
 
-  built.on(DiagramHubEvents.deviceStatusChanged, (_automationId: string, changes: DeviceStatusChangeNotify[]) => {
+  built.on(AutomationHubEvents.deviceStatusChanged, (_automationId: string, changes: DeviceStatusChangeNotify[]) => {
     for (const handlers of handlerSets) handlers.onDeviceStatus(changes);
   });
 
   // Aynı olay iki gruptan gelebilir (otomasyon grubu her ingest'te, özet grubu yalnızca durum değişince); iki dinleyici
   // türü de değeri yerine yazdığı için çift teslim zararsız.
-  built.on(DiagramHubEvents.automationStatusChanged, (change: AutomationStatusChangeNotify) => {
+  built.on(AutomationHubEvents.automationStatusChanged, (change: AutomationStatusChangeNotify) => {
     for (const handlers of handlerSets) handlers.onAutomationStatus(change);
     for (const subscription of overviewSubscriptions) subscription.onAutomationStatus(change);
   });
 
-  built.on(DiagramHubEvents.commandCompleted, (_automationId: string, change: CommandCompletedNotify) => {
+  built.on(AutomationHubEvents.commandCompleted, (_automationId: string, change: CommandCompletedNotify) => {
     for (const handlers of handlerSets) handlers.onCommandCompleted(change);
   });
 
   // Diğer olaylar gibi otomasyona göre dağıtılmaz: dinleyen `change.automationId`'ye bakar.
-  built.on(DiagramHubEvents.cardRead, (_automationId: string, change: CardReadNotify) => {
+  built.on(AutomationHubEvents.cardRead, (_automationId: string, change: CardReadNotify) => {
     for (const handlers of handlerSets) handlers.onCardRead?.(change);
   });
 
@@ -180,7 +180,7 @@ async function ensureStarted(): Promise<HubConnection | null> {
 async function invokeSubscribe(automationId: string): Promise<void> {
   if (connection?.state !== HubConnectionState.Connected) return;
   try {
-    await connection.invoke(DiagramHubMethods.subscribe, automationId);
+    await connection.invoke(AutomationHubMethods.subscribe, automationId);
   } catch {
     /* bağlantı bu arada düştü; onreconnected yeniden dener */
   }
@@ -189,7 +189,7 @@ async function invokeSubscribe(automationId: string): Promise<void> {
 async function invokeUnsubscribe(automationId: string): Promise<void> {
   if (connection?.state !== HubConnectionState.Connected) return;
   try {
-    await connection.invoke(DiagramHubMethods.unsubscribe, automationId);
+    await connection.invoke(AutomationHubMethods.unsubscribe, automationId);
   } catch {
     /* bağlantı zaten kapanıyorsa sunucu grubu kendisi düşürür */
   }
@@ -211,7 +211,7 @@ async function invokeMethod(method: string): Promise<void> {
  */
 async function invokeSubscribeAll(): Promise<void> {
   for (const automationId of automationRefCounts.keys()) void invokeSubscribe(automationId);
-  if (overviewSubscriptions.size > 0) await invokeMethod(DiagramHubMethods.subscribeAutomations);
+  if (overviewSubscriptions.size > 0) await invokeMethod(AutomationHubMethods.subscribeAutomations);
 }
 
 function hasSubscribers(): boolean {
@@ -239,7 +239,7 @@ function scheduleCloseIfIdle(): void {
  * Aynı otomasyona birden fazla abone olmak güvenlidir: sunucuya yalnızca ilk abone
  * için `Subscribe`, yalnızca son abone ayrılınca `Unsubscribe` gider.
  */
-export function subscribeToAutomation(automationId: string, handlers: DiagramHubHandlers): () => void {
+export function subscribeToAutomation(automationId: string, handlers: AutomationHubHandlers): () => void {
   handlerSets.add(handlers);
 
   const previous = automationRefCounts.get(automationId) ?? 0;
@@ -283,12 +283,12 @@ export function subscribeToAutomationOverview(onAutomationStatus: (change: Autom
   void (async () => {
     const started = await ensureStarted();
     // Bağlantı zaten kuruluysa grup burada açılır; kurulmakta ise `ensureStarted` bağlanınca hepsini açar.
-    if (started && isFirst) await invokeMethod(DiagramHubMethods.subscribeAutomations);
+    if (started && isFirst) await invokeMethod(AutomationHubMethods.subscribeAutomations);
   })();
 
   return () => {
     overviewSubscriptions.delete(subscription);
-    if (overviewSubscriptions.size === 0) void invokeMethod(DiagramHubMethods.unsubscribeAutomations);
+    if (overviewSubscriptions.size === 0) void invokeMethod(AutomationHubMethods.unsubscribeAutomations);
     scheduleCloseIfIdle();
   };
 }

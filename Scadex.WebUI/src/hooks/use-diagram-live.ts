@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { diagramKeys } from '@/api/query-keys';
 import { applyAutomationStatus, applyChannelValues, applyDeviceStatuses, resetLiveStore } from '@/lib/diagram/live-store';
-import { subscribeToAutomation, useHubStatus, type HubStatus } from '@/lib/signalr/diagram-hub';
+import { subscribeToAutomation, useHubStatus, type HubStatus } from '@/lib/signalr/automation-hub';
 import { applyCommandCompleted } from './use-device-commands';
 
 /**

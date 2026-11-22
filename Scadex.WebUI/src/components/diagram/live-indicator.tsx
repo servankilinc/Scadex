@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { AlertTriangleIcon, LoaderCircleIcon, RadioIcon, WifiOffIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import type { HubStatus } from '@/lib/signalr/diagram-hub';
+import type { HubStatus } from '@/lib/signalr/automation-hub';
 
 /**
  * Canlı bağlantının durumu ve telemetrinin TAZELİĞİ.

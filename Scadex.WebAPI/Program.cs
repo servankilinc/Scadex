@@ -233,7 +233,7 @@ builder.Services
     .AddSignalR()
     .AddJsonProtocol(options => options.PayloadSerializerOptions.SetByProjectSettings());
 
-builder.Services.AddScoped<IDiagramNotifier, DiagramNotifier>();
+builder.Services.AddScoped<IAutomationNotifier, AutomationNotifier>();
 #endregion
 
 
@@ -311,7 +311,7 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-app.MapHub<DiagramHub>("/hubs/diagram");
+app.MapHub<AutomationHub>("/hubs/automation");
 
 // Musteri/kurum modullerinin hub'lari — "Modules:<Ad>:Enabled" kapaliysa eslenmez (negotiate 404). Yeni modulun hub'i varsa buraya bir satir.
 app.MapSignalizationModule(builder.Configuration);
