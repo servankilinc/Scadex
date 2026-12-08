@@ -26,8 +26,8 @@ public class DeviceController : BaseController
     /// diyagramı izleme izni de gerekir (görmeden komut yok).
     /// </summary>
     [HttpPost("{deviceId:guid}/command")]
-    [RequirePermission(Permission.ViewDiagram)]
-    [RequirePermission(Permission.ControlOutput)]
+    [AuthByPermission(Permission.ViewDiagram)]
+    [AuthByPermission(Permission.ControlOutput)]
     public async Task<IActionResult> SendCommand(Guid deviceId, DeviceCommandSendRequest request, CancellationToken cancellationToken)
     {
         var result = await _deviceCommandService.SendAsync(deviceId, request, cancellationToken);
@@ -36,7 +36,7 @@ public class DeviceController : BaseController
 
     /// <summary> Cihazın son komutları — diyagramın özellikler panelinde görünür. </summary>
     [HttpGet("{deviceId:guid}/commands")]
-    [RequirePermission(Permission.ViewDiagram)]
+    [AuthByPermission(Permission.ViewDiagram)]
     public async Task<IActionResult> GetCommands(Guid deviceId, [FromQuery] int take = 20, CancellationToken cancellationToken = default)
     {
         var result = await _deviceCommandService.GetRecentAsync(deviceId, take, cancellationToken);

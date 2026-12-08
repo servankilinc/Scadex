@@ -19,7 +19,7 @@ public class CanvasSettingsController : BaseController
 
 
     [HttpPut("automation/{automationId:guid}")]
-    [RequirePermission(Permission.EditDiagram)]
+    [AuthByPermission(Permission.EditDiagram)]
     public async Task<IActionResult> Upsert(Guid automationId, CanvasSettingsUpsertDto request, CancellationToken cancellationToken)
     {
         var result = await _canvasSettingsService.UpsertAsync(automationId, request, cancellationToken);

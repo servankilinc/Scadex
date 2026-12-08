@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Scadex.CameraManagement.Capture;
 using Scadex.Core.Utils;
 using Scadex.Core.Utils.ResultPattern;
 using Scadex.CameraManagement.Model.Dtos.Capture.Commands;

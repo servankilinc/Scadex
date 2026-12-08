@@ -12,7 +12,7 @@ public class SignalizationDbContext : DbContext
     {
     }
 
-    public DbSet<SignalAuthority> Authorities { get; set; }
+    public DbSet<SignalAuthority> SignalAuthorities { get; set; }
     public DbSet<SignalCabinet> Cabinets { get; set; }
     public DbSet<SignalOuterDoor> OuterDoors { get; set; }
     public DbSet<SignalInnerDoor> InnerDoors { get; set; }

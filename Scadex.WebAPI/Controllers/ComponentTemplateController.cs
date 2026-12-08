@@ -62,7 +62,7 @@ public class ComponentTemplateController : BaseController
 
     /// <summary> Sablonu ve pin semasini TEK transaction'da olusturur. Şablon kütüphanesi sistem yapılandırmasıdır. </summary>
     [HttpPost]
-    [RequirePermission(Permission.ConfigureSystem)]
+    [AuthByPermission(Permission.ConfigureSystem)]
     public async Task<IActionResult> Create(ComponentTemplateCreateRequest request, CancellationToken cancellationToken)
     {
         var result = await _componentTemplateService.CreateAsync(request, cancellationToken);
@@ -71,7 +71,7 @@ public class ComponentTemplateController : BaseController
 
     /// <summary> Sablon arka plan gorselini yukler ve goreli URL'sini doner. Yuklenen dosya <c>wwwroot/uploads/templates</c> altina yazilir </summary>
     [HttpPost("image")]
-    [RequirePermission(Permission.ConfigureSystem)]
+    [AuthByPermission(Permission.ConfigureSystem)]
     public async Task<IActionResult> UploadImage(IFormFile? file, CancellationToken cancellationToken)
     {
         var result = await SaveTemplateFileAsync(file, cancellationToken);

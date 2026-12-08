@@ -8,6 +8,7 @@ using Scadex.Business.Settings;
 using Scadex.Core.Utils.ResultPattern;
 using Scadex.Business.Utils.CameraProtocolProfile;
 using Scadex.Model.Dtos.Camera.Queries;
+using Scadex.CameraManagement.Model.Dtos.Capture.Queries;
 
 namespace Scadex.CameraManagement.Capture;
 

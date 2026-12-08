@@ -88,7 +88,7 @@ public partial class CameraMediaService : ICameraMediaService
         {
             foreach (var profile in new[] { StreamProfile.Main, StreamProfile.Sub })
             {
-                string pathName = CameraMediaPaths.LivePathName(camera.Endpoint.Id, profile);
+                string pathName = CameraMediaPaths.GenLivePathName(camera.Endpoint.Id, profile);
 
                 // Kkameranin yolu her kosulda gider; yeni ayarlar ile yeniden oluşsun
                 var result = await _mediaGateway.DeletePathAsync(pathName, cancellationToken);

@@ -30,7 +30,7 @@ public class RoleController : BaseController
 
     #region Create
     [HttpPost]
-    [RequirePermission(Permission.ManageUsers)]
+    [AuthByPermission(Permission.ManageUsers)]
     public async Task<IActionResult> Create(RoleCreateDto request)
     {
         var result = await _roleService.CreateAsync(request);
@@ -40,7 +40,7 @@ public class RoleController : BaseController
 
     #region Update
     [HttpPut]
-    [RequirePermission(Permission.ManageUsers)]
+    [AuthByPermission(Permission.ManageUsers)]
     public async Task<IActionResult> Update(RoleUpdateDto request)
     {
         var result = await _roleService.UpdateAsync(request);

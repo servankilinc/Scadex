@@ -8,12 +8,15 @@ namespace Scadex.WebAPI.Hubs;
 [DisableRateLimiting]
 public class AutomationHub : Hub<IAutomationHubClientContract>
 {
+    #region Grup Defination
+    /// <summary> Sadece ilgili Otomasyonu takip eden client'ları temsil eden grup ismi </summary>
     public static string GroupName(Guid automationId) => $"automation:{automationId}";
 
-    /// <summary> Tum otomasyonların durum ozeti (ana sayfa haritasi, otomasyon listesi ekranlarında). Yalnizca <c>AutomationStatusChanged</c> gider, o da yalnizca durum degisince. </summary>
+    /// <summary> Tum otomasyonların ortak izleyen client'lar gurubu örn. toplu bir şekilde Otomasyon durumlarını izlediğimiz harita ekranı </summary>
     public const string OverviewGroupName = "automations";
+    #endregion
 
-    /// <summary> Client gönderdiği otomasyonun gurubuna abone olup o otomasyonun değişikliklerini dinlemek istediğini bilrdiriyor </summary>
+    /// <summary> Client ilgili otomasyonun bildirimlerini dinlemek istiyor </summary>
     public Task Subscribe(Guid automationId)
     {
         return this.Groups.AddToGroupAsync(
@@ -23,7 +26,7 @@ public class AutomationHub : Hub<IAutomationHubClientContract>
         );
     }
 
-    /// <summary> Client gönderdiği otomasyonun değişikliklerini dinlemek istemediğini bildiriyor </summary>
+    /// <summary> Client ilgili otomasyonun bildirimlerini artık dinlemek istemiyor </summary>
     public Task Unsubscribe(Guid automationId)
     {
         return this.Groups.RemoveFromGroupAsync(
@@ -33,7 +36,7 @@ public class AutomationHub : Hub<IAutomationHubClientContract>
         );
     }
 
-    /// <summary> Client tum otomasyonların durum degisikliklerini dinlemek istedigini bildiriyor </summary>
+    /// <summary> Client tum otomasyonların bildirimlerini dinlemek istiyor </summary>
     public Task SubscribeAutomations()
     {
         return this.Groups.AddToGroupAsync(
@@ -43,7 +46,7 @@ public class AutomationHub : Hub<IAutomationHubClientContract>
         );
     }
 
-    /// <summary> Client tum otomasyonların durum degisikliklerini dinlemek istemedigini bildiriyor </summary>
+    /// <summary> Client tum otomasyonların bildirimlerini artık dinlemek istemiyor </summary>
     public Task UnsubscribeAutomations()
     {
         return this.Groups.RemoveFromGroupAsync(

@@ -34,7 +34,7 @@ public class SignalOperatorService : ISignalOperatorService
             where: u => u.IsActive,
             cancellationToken: cancellationToken) ?? [];
 
-        var authorities = await _db.Authorities.AsNoTracking().Where(a => a.IsActive).ToListAsync(cancellationToken);
+        var authorities = await _db.SignalAuthorities.AsNoTracking().Where(a => a.IsActive).ToListAsync(cancellationToken);
         var roleNames = await LoadRoleNamesAsync(authorities.Select(a => a.RoleId), cancellationToken);
 
         // Kurum basina rol uyeleri: kurum sayisi kadar sorgu (kullanici basina degil).
@@ -87,7 +87,7 @@ public class SignalOperatorService : ISignalOperatorService
         if (user == null)
             return Result.NotFound(message: "Kullanıcı bulunamadı veya pasif durumda.");
 
-        var authorities = await _db.Authorities.AsNoTracking().Where(a => a.IsActive).ToListAsync(cancellationToken);
+        var authorities = await _db.SignalAuthorities.AsNoTracking().Where(a => a.IsActive).ToListAsync(cancellationToken);
         var roleNames = await LoadRoleNamesAsync(authorities.Select(a => a.RoleId), cancellationToken);
 
         string? targetRoleName = null;

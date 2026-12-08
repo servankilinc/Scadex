@@ -25,7 +25,7 @@ public class CameraController : BaseController
 
     /// <summary>Bir otomasyondaki kameralar.</summary>
     [HttpGet("automation/{automationId:guid}")]
-    [RequirePermission(Permission.ViewCamera)]
+    [AuthByPermission(Permission.ViewCamera)]
     public async Task<IActionResult> ListByAutomation(Guid automationId, [FromQuery] bool includePassive, CancellationToken cancellationToken)
     {
         var result = await _cameraService.GetListAsync(automationId, includePassive, cancellationToken);
@@ -33,7 +33,7 @@ public class CameraController : BaseController
     }
 
     [HttpGet("{id:guid}")]
-    [RequirePermission(Permission.ViewCamera)]
+    [AuthByPermission(Permission.ViewCamera)]
     public async Task<IActionResult> Get(Guid id, CancellationToken cancellationToken)
     {
         var result = await _cameraService.GetAsync(id, cancellationToken);
@@ -41,7 +41,7 @@ public class CameraController : BaseController
     }
 
     [HttpPut]
-    [RequirePermission(Permission.ConfigureSystem)]
+    [AuthByPermission(Permission.ConfigureSystem)]
     public async Task<IActionResult> Update(CameraUpdateDto request, CancellationToken cancellationToken)
     {
         var result = await _cameraService.UpdateAsync(request, cancellationToken);

@@ -17,7 +17,7 @@ public class UserRoleController : BaseController
 
 
     [HttpGet("user/{userId:guid}")]
-    [RequirePermission(Permission.ManageUsers)]
+    [AuthByPermission(Permission.ManageUsers)]
     public async Task<IActionResult> GetRolesOfUser(Guid userId)
     {
         var result = await _userRoleService.GetRolesOfUserAsync(userId);
@@ -26,7 +26,7 @@ public class UserRoleController : BaseController
 
     /// <summary> Kullanıcının rollerini tek istekte eşitler (gövde rol adları). </summary>
     [HttpPut("user/{userId:guid}/sync")]
-    [RequirePermission(Permission.ManageUsers)]
+    [AuthByPermission(Permission.ManageUsers)]
     public async Task<IActionResult> Sync(Guid userId, [FromBody] ICollection<string> roleNames, CancellationToken cancellationToken)
     {
         var result = await _userRoleService.SyncAsync(userId, roleNames, cancellationToken);
@@ -35,7 +35,7 @@ public class UserRoleController : BaseController
 
     #region Role members
     [HttpGet("role/{roleId:guid}/users")]
-    [RequirePermission(Permission.ManageUsers)]
+    [AuthByPermission(Permission.ManageUsers)]
     public async Task<IActionResult> GetMembers(Guid roleId, CancellationToken cancellationToken)
     {
         var result = await _userRoleService.GetMembersAsync(roleId, cancellationToken);
@@ -43,7 +43,7 @@ public class UserRoleController : BaseController
     }
 
     [HttpPut("role/{roleId:guid}/users/{userId:guid}")]
-    [RequirePermission(Permission.ManageUsers)]
+    [AuthByPermission(Permission.ManageUsers)]
     public async Task<IActionResult> AddMember(Guid roleId, Guid userId, CancellationToken cancellationToken)
     {
         var result = await _userRoleService.AddMemberAsync(roleId, userId, cancellationToken);
@@ -51,7 +51,7 @@ public class UserRoleController : BaseController
     }
 
     [HttpDelete("role/{roleId:guid}/users/{userId:guid}")]
-    [RequirePermission(Permission.ManageUsers)]
+    [AuthByPermission(Permission.ManageUsers)]
     public async Task<IActionResult> RemoveMember(Guid roleId, Guid userId, CancellationToken cancellationToken)
     {
         var result = await _userRoleService.RemoveMemberAsync(roleId, userId, cancellationToken);

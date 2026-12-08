@@ -1,4 +1,3 @@
-using Scadex.CameraManagement.Capture;
 using Scadex.CameraManagement.Model.Dtos.Capture.Commands;
 using Scadex.CameraManagement.Model.Dtos.Capture.Queries;
 using Scadex.CameraManagement.Model.Dtos.Streaming.Queries;

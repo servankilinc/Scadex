@@ -13,9 +13,9 @@ namespace Scadex.Business.Utils.Auth;
 /// </para>
 /// </summary>
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, AllowMultiple = true, Inherited = true)]
-public sealed class RequirePermissionAttribute : AuthorizeAttribute
+public sealed class AuthByPermissionAttribute : AuthorizeAttribute
 {
-    public RequirePermissionAttribute(Permission permission) => Policy = permission.ToString();
+    public AuthByPermissionAttribute(Permission permission) => Policy = permission.ToString();
 }
 
 public static class PermissionAuthorization

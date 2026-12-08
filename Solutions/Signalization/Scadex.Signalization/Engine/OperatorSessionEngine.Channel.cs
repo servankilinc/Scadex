@@ -74,7 +74,7 @@ public partial class OperatorSessionEngine
             if (outer.CameraId.HasValue && cabinet.EntrySnapshotCount > 0)
             {
                 _snapshotQueue.Enqueue(
-                    new EntrySnapshotWorkItem(
+                    new CameraCaptureWorkItem(
                         sessionId: session.Id,
                         cameraId: outer.CameraId.Value,
                         count: cabinet.EntrySnapshotCount,

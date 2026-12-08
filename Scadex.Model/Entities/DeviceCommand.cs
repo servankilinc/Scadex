@@ -1,7 +1,6 @@
 using Scadex.Core.Model;
 using Scadex.Core.Utils;
 using Scadex.Model.Dtos.DeviceCommand.Queries;
-using Scadex.Model.Scada.Commands;
 using System.Text.Json;
 using static Scadex.Model.Enums.EntityEnums;
 
@@ -42,6 +41,13 @@ public class DeviceCommand : IEntity, ISoftDeletableEntity, IAuditableEntity
     public virtual User? RequesterUser { get; set; }
     #endregion
 
+
+    /// <summary>
+    /// Gecmis kayıtların modeli. niyet ve taşınan data birlikte yazilir: yalnizca data saklansaydi, 
+    /// NC kabloli bir rolenin gecmisinde <c>"0"</c> goren biri bunun "kapat" mi yoksa "ac" mi oldugunu bir daha çıkaramazdı.
+    /// Pin'in fonksiyonu da gidiyor ki kablolama sonradan degisse bile o anki yorum sabit kalsın.
+    /// </summary>
+    public sealed record ScadaCommandPayload(bool TurnOn, string Value, PinFunction? Polarity);
 
     public DeviceCommandResultDto ToResultDto(int? channelNumber, string? requestedByName)
     {

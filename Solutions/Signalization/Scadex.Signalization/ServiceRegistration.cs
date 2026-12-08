@@ -12,12 +12,12 @@ using Scadex.Signalization.BackgroundServices;
 using Scadex.Signalization.DataAccess;
 using Scadex.Signalization.Engine;
 using Scadex.Signalization.Hubs;
+using Scadex.Signalization.Hubs.Notifiers;
 using Scadex.Signalization.Queue;
-using Scadex.Signalization.Realtime;
 using Scadex.Signalization.Runtime;
-using Scadex.Signalization.ScadaHook;
 using Scadex.Signalization.Services.Abstract;
 using Scadex.Signalization.Services.Concrete;
+using Scadex.Signalization.Utils.Realtime;
 using static Scadex.Model.Enums.EntityEnums;
 
 namespace Scadex.Signalization;
@@ -72,7 +72,7 @@ public static class ServiceRegistration
     /// Modulun hub'ini esler: <c>/hubs/signalization</c>. Hub'lar controller'lar gibi otomatik kesfedilmez; modul kapaliysa hic
     /// eslenmez ve negotiate 404 doner (servisleri de kayitli olmadigi icin eslenseydi her baglantida DI hatasi olurdu).
     /// </summary>
-    public static IEndpointRouteBuilder MapSignalizationModule(this IEndpointRouteBuilder app, IConfiguration configuration)
+    public static IEndpointRouteBuilder MapSignalizationHubs(this IEndpointRouteBuilder app, IConfiguration configuration)
     {
         if (SignalizationModule.IsEnabled(configuration))
             app.MapHub<SignalizationHub>("/hubs/signalization");
@@ -88,14 +88,14 @@ public static class ServiceRegistration
 
         // Oturum değişiklikleri kayıttan sonra signalization'a duyurur
         services.AddSingleton<ISignalizationNotifier, SignalizationNotifier>();
-        services.AddSingleton<OperatorSessionRealtimeInterceptor>();
+        services.AddSingleton<OperatorSessionChangeHandlerInterceptor>();
 
         services.AddDbContext<SignalizationDbContext>((serviceProvider, opt) =>
         {
             opt.UseSqlServer(connectionString, sql => sql.MigrationsHistoryTable("__EFMigrationsHistory", SignalizationDbContext.Schema))
                .AddInterceptors(serviceProvider.GetRequiredService<AuditInterceptor>())
                .AddInterceptors(serviceProvider.GetRequiredService<LifecycleInterceptor>())
-               .AddInterceptors(serviceProvider.GetRequiredService<OperatorSessionRealtimeInterceptor>());
+               .AddInterceptors(serviceProvider.GetRequiredService<OperatorSessionChangeHandlerInterceptor>());
         });
         #endregion
 
@@ -105,7 +105,7 @@ public static class ServiceRegistration
         #region CALISMA ZAMANI
         // Kuyruklar SINGLETON olmak zorunda: dinleyici ve motor scoped'dir, kuyruk istekler arasi paylasilir.
         services.AddSingleton<SignalEventQueue>();
-        services.AddSingleton<EntrySnapshotQueue>();
+        services.AddSingleton<CameraCaptureQueue>();
         services.AddSingleton<SignalRealtimeQueue>();
 
         // Scadex Core Comunications
@@ -113,7 +113,7 @@ public static class ServiceRegistration
         services.AddScoped<OperatorSessionEngine>();
 
         services.AddHostedService<SignalEventWorker>();
-        services.AddHostedService<EntrySnapshotWorker>();
+        services.AddHostedService<CameraCaptureWorker>();
         services.AddHostedService<SignalTimerWorker>();
         services.AddHostedService<SignalRealtimeWorker>();
         #endregion

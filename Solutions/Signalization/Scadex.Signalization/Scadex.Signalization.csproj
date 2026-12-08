@@ -20,7 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\Scadex.Business\Scadex.Business.csproj" />
-    <!-- Çözüm → yetenek modülü: giriş kareleri (Modules:CameraManagement:Enabled açık olmalı) -->
+    <!-- Çözüm → yetenek modülü: giriş kareleri (Features:CamStream:Enabled açık olmalı) -->
     <ProjectReference Include="..\..\..\Modules\CameraManagement\Scadex.CameraManagement\Scadex.CameraManagement.csproj" />
   </ItemGroup>
 

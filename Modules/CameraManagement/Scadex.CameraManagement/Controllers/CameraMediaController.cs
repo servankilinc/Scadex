@@ -24,7 +24,7 @@ public class CameraMediaController : CameraManagementControllerBase
 
     #region Streaming (MediaGateway)
     [HttpPost("{id:guid}/stream-ticket")]
-    [RequirePermission(Permission.ViewCamera)]
+    [AuthByPermission(Permission.ViewCamera)]
     public async Task<IActionResult> CreateStreamTicket(Guid id, [FromQuery] StreamProfile profile, CancellationToken cancellationToken)
     {
         var result = await _cameraMediaService.CreateStreamTokenAsync(id, profile, cancellationToken);
@@ -34,7 +34,7 @@ public class CameraMediaController : CameraManagementControllerBase
 
     #region Snapshot
     [HttpGet("{id:guid}/snapshot")]
-    [RequirePermission(Permission.ViewCamera)]
+    [AuthByPermission(Permission.ViewCamera)]
     public async Task<IActionResult> GetSnapshot(Guid id, [FromQuery] bool fresh, CancellationToken cancellationToken)
     {
         var result = await _cameraMediaService.GetSnapshotAsync(id, fresh, cancellationToken);
@@ -46,7 +46,7 @@ public class CameraMediaController : CameraManagementControllerBase
 
     #region Captured
     [HttpPost("{id:guid}/capture")]
-    [RequirePermission(Permission.ViewCamera)]
+    [AuthByPermission(Permission.ViewCamera)]
     public async Task<IActionResult> CreateCapture(Guid id, CameraCaptureCreateDto request, CancellationToken cancellationToken)
     {
         var result = await _cameraMediaService.CreateCaptureAsync(id, request, cancellationToken);
@@ -54,7 +54,7 @@ public class CameraMediaController : CameraManagementControllerBase
     }
 
     [HttpGet("{id:guid}/captures")]
-    [RequirePermission(Permission.ViewCamera)]
+    [AuthByPermission(Permission.ViewCamera)]
     public async Task<IActionResult> GetCaptures(Guid id, [FromQuery] int take, CancellationToken cancellationToken)
     {
         var result = await _cameraMediaService.GetCapturesAsync(id, take <= 0 ? 20 : take, cancellationToken);

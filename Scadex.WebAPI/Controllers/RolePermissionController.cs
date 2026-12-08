@@ -19,7 +19,7 @@ public class RolePermissionController : BaseController
 
     #region Get
     [HttpGet("role/{roleId:guid}")]
-    [RequirePermission(Permission.ManageUsers)]
+    [AuthByPermission(Permission.ManageUsers)]
     public async Task<IActionResult> GetByRole(Guid roleId)
     {
         var result = await _rolePermissionService.GetByRoleAsync(roleId);
@@ -30,7 +30,7 @@ public class RolePermissionController : BaseController
     #region Sync
     /// <summary>Rolun izin kumesini gonderilen liste ile birebir degistirir. Rol dialogundaki "İzinler" bunu kullanir.</summary>
     [HttpPut("role/{roleId:guid}/sync")]
-    [RequirePermission(Permission.ManageUsers)]
+    [AuthByPermission(Permission.ManageUsers)]
     public async Task<IActionResult> Sync(Guid roleId, [FromBody] ICollection<int> permissionIds)
     {
         var result = await _rolePermissionService.SyncRolePermissionsAsync(roleId, permissionIds);

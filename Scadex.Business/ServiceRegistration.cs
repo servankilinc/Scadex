@@ -3,7 +3,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Scadex.Business.Abstract;
 using Scadex.Business.Concrete;
 using Scadex.Business.Settings;
-using Scadex.Business.Utils.Auth;
 using Scadex.Business.Utils.CameraProtocolProfile.Abstract;
 using Scadex.Business.Utils.CameraProtocolProfile.Concrete;
 using Scadex.Business.Utils.CameraProtocolProfile.Resolver;
@@ -11,7 +10,7 @@ using Scadex.Business.Utils.MediaGateway.Abstract;
 using Scadex.Business.Utils.MediaGateway.Concrete;
 using Scadex.Business.Utils.OutputPolarity.Abstract;
 using Scadex.Business.Utils.OutputPolarity.Concrete;
-using Scadex.Business.Utils.ScadaCommandGateway;
+using Scadex.Business.Utils.ScadaGateway;
 using Scadex.Business.Utils.TokenService;
 
 namespace Scadex.Business;
@@ -20,10 +19,6 @@ public static class ServiceRegistration
 {
     public static IServiceCollection AddBusinessServices(this IServiceCollection services, IConfiguration configuration)
     {
-        // Her Permission için aynı adlı policy ([RequirePermission(...)]); modüller de bu adları kullanır, kendileri tanımlamaz.
-        services.AddPermissionPolicies();
-
-
         services.AddSingleton<ITokenService, TokenService>();
         services.AddScoped<IAuthService, AuthService>();
 
@@ -48,7 +43,7 @@ public static class ServiceRegistration
         services.AddScoped<IChannelEventService, ChannelEventService>();
         services.AddScoped<IAutomationStatusService, AutomationStatusService>();
         services.AddScoped<ICameraService, CameraService>();
-        services.AddScoped<IScadaCommandGateway, ScadaCommandGateway>();
+        services.AddScoped<IScadaGateway, ScadaGateway>();
         services.AddScoped<IOutputPolarityResolver, OutputPolarityResolver>();
 
 
@@ -79,7 +74,7 @@ public static class ServiceRegistration
 
         #region ------- Http Clients -------
         // Scada
-        services.AddHttpClient(IScadaCommandGateway.HttpClientName, client =>
+        services.AddHttpClient(IScadaGateway.HttpClientName, client =>
         {
             // Timeout yine SONSUZ ve zaman asimini gecit kendi CancellationTokenSource'uyla uyguluyor
             client.Timeout = Timeout.InfiniteTimeSpan;

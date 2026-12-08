@@ -26,7 +26,7 @@ public class SignalAuthorityService : ISignalAuthorityService
     /// <inheritdoc />
     public async Task<Result<ICollection<SignalAuthorityDto>>> GetAllAsync(CancellationToken cancellationToken = default)
     {
-        var authorities = await _db.Authorities.AsNoTracking().OrderBy(a => a.Name).ToListAsync(cancellationToken);
+        var authorities = await _db.SignalAuthorities.AsNoTracking().OrderBy(a => a.Name).ToListAsync(cancellationToken);
         var roleIds = authorities.Select(a => a.RoleId).Distinct().ToList();
 
         var roles = await _unitOfWork.Roles.GetAllAsync(
@@ -71,7 +71,7 @@ public class SignalAuthorityService : ISignalAuthorityService
         }
 
         // 3) Pasife alinacak kurum aktif bir ic kapida kullaniliyor mu? Kullaniliyorsa kapi sahipsiz kalirdi.
-        var existing = await _db.Authorities.ToListAsync(cancellationToken);
+        var existing = await _db.SignalAuthorities.ToListAsync(cancellationToken);
         var requestedIds = request.Authorities.Select(a => a.Id).ToHashSet();
         var toDeactivate = existing.Where(a => a.IsActive && !requestedIds.Contains(a.Id)).ToList();
 
@@ -98,7 +98,7 @@ public class SignalAuthorityService : ISignalAuthorityService
             var entity = existing.FirstOrDefault(a => a.Id == draft.Id);
             if (entity == null)
             {
-                _db.Authorities.Add(new SignalAuthority { Id = draft.Id, Name = draft.Name.Trim(), RoleId = draft.RoleId, IsActive = true });
+                _db.SignalAuthorities.Add(new SignalAuthority { Id = draft.Id, Name = draft.Name.Trim(), RoleId = draft.RoleId, IsActive = true });
                 continue;
             }
 

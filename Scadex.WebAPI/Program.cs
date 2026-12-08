@@ -7,10 +7,10 @@ using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
 using Scadex.Business;
 using Scadex.Business.Mappings;
-using Scadex.Business.Settings;
 using Scadex.Business.Utils.Auth;
-using Scadex.Business.Utils.MediaGateway;
-using Scadex.Business.Utils.ScadaCommandGateway;
+using Scadex.Business.Utils.RateLimiting;
+using Scadex.Business.Utils.Realtime.Notifiers;
+using Scadex.CameraManagement;
 using Scadex.Core;
 using Scadex.Core.Utils;
 using Scadex.Core.Utils.Auth;
@@ -18,18 +18,15 @@ using Scadex.DataAccess;
 using Scadex.DataAccess.Contexts;
 using Scadex.Model.Dtos.Automation.Commands;
 using Scadex.Model.Entities;
-using Scadex.CameraManagement;
 using Scadex.RemoteDesk;
 using Scadex.Signalization;
 using Scadex.WebAPI.BackgroundServices;
 using Scadex.WebAPI.Hubs;
-using Scadex.Business.Utils.RateLimiting;
-using Scadex.WebAPI.Tools;
+using Scadex.WebAPI.Hubs.Notifiers;
 using Scadex.WebAPI.Utils;
 using Scalar.AspNetCore;
 using System.Security.Claims;
 using System.Threading.RateLimiting;
-using Scadex.Business.Utils.Realtime.Notifiers;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -210,8 +207,12 @@ builder.Services
             }
         };
     })
+
     // Saha cihazlari: kontrol karti -> /api/Scada, "DeviceId" header'i = MAC; RemoteDesk PC'si -> PcHub, Basic Auth (kullanici adi = cihaz Id'si).
     .AddDeviceAuthentication();
+
+// Her Permission için aynı adlı policy ([AuthByPermission(...)]); modüller de bu adları kullanır, kendileri tanımlamaz.
+builder.Services.AddPermissionPolicies();
 #endregion
 
 
@@ -239,7 +240,7 @@ builder.Services.AddScoped<IAutomationNotifier, AutomationNotifier>();
 
 #region ------- HostedService -------
 // MediaMTX'i baslatir, kapanirsa yeniden baslatir (MediaGateway:MediaMtxPath).
-builder.Services.AddHostedService<MediaMtxSupervisorWorker>();
+builder.Services.AddHostedService<MediaMtxProcessorWorker>();
 
 builder.Services.AddHostedService<StatusCleanupWorker>();
 
@@ -253,8 +254,8 @@ builder.Services.AddHostedService<ControlCardSyncWorker>();
 
 builder.Services.AddControllers()
     .AddJsonOptions(options => options.JsonSerializerOptions.SetByProjectSettings())
-    // Her birinin kendi "Modules:<Ad>:Enabled" ayarı kapalıysa servisleri de uçları da yüklenmez. Yeni modül / çözüm = buraya bir satır.
-    // Yetenek modülleri (Modules/)
+    // Her birinin kendi "Features:<Ad>:Enabled" ayarı kapalıysa servisleri de uçları da yüklenmez. Yeni modül / çözüm = buraya bir satır.
+    // Yetenek modülleri (Features/)
     .AddCameraManagementModule(builder.Configuration)
     .AddRemoteDeskModule(builder.Configuration)
     // Çözümler (Solutions/) — ihtiyaç duydukları modüller açık olmalı (Signalization → CameraManagement)
@@ -313,8 +314,8 @@ app.MapControllers();
 
 app.MapHub<AutomationHub>("/hubs/automation");
 
-// Musteri/kurum modullerinin hub'lari — "Modules:<Ad>:Enabled" kapaliysa eslenmez (negotiate 404). Yeni modulun hub'i varsa buraya bir satir.
-app.MapSignalizationModule(builder.Configuration);
-app.MapRemoteDeskModule(builder.Configuration);
+// Musteri/kurum modullerinin hub'lari — "Features:<Ad>:Enabled" kapaliysa eslenmez (negotiate 404). Yeni modulun hub'i varsa buraya bir satir.
+app.MapSignalizationHubs(builder.Configuration);
+app.MapRemoteDeskHubs(builder.Configuration);
 
 app.Run();

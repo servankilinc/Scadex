@@ -18,15 +18,12 @@ public class MediaPathCleanupWorker : BackgroundService
 {
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly ILogger<MediaPathCleanupWorker> _logger;
-    private readonly int _runAtHour;
-
-    private const int DefaultRunAtHour = 3;
+    private readonly int _runAtHour = 3; // Birikmis canli izleme yollarinin gunluk temizlik saati (0-23, yerel saat).
 
     public MediaPathCleanupWorker(IServiceScopeFactory scopeFactory, IConfiguration configuration, ILogger<MediaPathCleanupWorker> logger)
     {
         _scopeFactory = scopeFactory;
-        _logger = logger;
-        _runAtHour = Math.Clamp(configuration.GetValue("Jobs:MediaPathCleanupHour", DefaultRunAtHour), 0, 23);
+        _logger = logger; 
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -114,7 +111,7 @@ public class MediaPathCleanupWorker : BackgroundService
         protectReason = string.Empty;
 
         // 1) Bizim uretmedigimiz pathlere hiç dokunulmaz.
-        if (!CameraMediaPaths.IsManagedPathName(path.Name)) return false;
+        if (!CameraMediaPaths.IsCamStreamPath(path.Name)) return false;
 
         // 2) Yapilandirmada yoksa silinecek bir sey de yok.
         if (!path.IsConfigured) return false;

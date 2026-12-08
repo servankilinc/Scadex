@@ -5,8 +5,8 @@ using Microsoft.Extensions.Logging;
 using Scadex.Model.Realtime.Events;
 using Scadex.Signalization.DataAccess;
 using Scadex.Signalization.Enums;
+using Scadex.Signalization.Hubs.Notifiers;
 using Scadex.Signalization.Queue;
-using Scadex.Signalization.Realtime;
 using static Scadex.Model.Enums.EntityEnums;
 
 namespace Scadex.Signalization.BackgroundServices;

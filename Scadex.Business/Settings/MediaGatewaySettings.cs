@@ -1,7 +1,7 @@
 namespace Scadex.Business.Settings;
 
 /// <summary>
-/// MediaMTX'i WebAPI baslatir ve kapanirsa yeniden baslatir (<c>MediaMtxSupervisorWorker</c>); Degisiklik yeniden baslatma ister.
+/// MediaMTX'i WebAPI baslatir ve kapanirsa yeniden baslatir (<c>MediaMtxProcessorsorWorker</c>); Degisiklik yeniden baslatma ister.
 /// MediaMTX kendi <c>mediamtx.yml</c>'sini okur, Scadex appsettings.json Port/adres alanlari yml ile manuel senkron tutulur.
 /// </summary>
 public class MediaGatewaySettings

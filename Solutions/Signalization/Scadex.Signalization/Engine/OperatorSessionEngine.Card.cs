@@ -153,7 +153,7 @@ public partial class OperatorSessionEngine
 
         // Operatörler kartını her okuttuğunda bir kamera kaydı yakalıyorum
         if (outerDoor.CameraId is Guid cardCameraId)
-            _snapshotQueue.Enqueue(new EntrySnapshotWorkItem(session.Id, cardCameraId, 1, 0, DateTime.UtcNow, innerDoorId: innerDoor.Id));
+            _snapshotQueue.Enqueue(new CameraCaptureWorkItem(session.Id, cardCameraId, 1, 0, DateTime.UtcNow, innerDoorId: innerDoor.Id));
     }
 
 
@@ -174,7 +174,7 @@ public partial class OperatorSessionEngine
         ) ?? [];
 
         // Kullanıcının rolleri içinde sadece bir tane SiganlAuth kaydı varsa o rolün kapısı açılır
-        var authorities = await _db.Authorities.AsNoTracking().Where(a => a.IsActive && activeRoleIds.Contains(a.RoleId)).ToListAsync(cancellationToken);
+        var authorities = await _db.SignalAuthorities.AsNoTracking().Where(a => a.IsActive && activeRoleIds.Contains(a.RoleId)).ToListAsync(cancellationToken);
 
         if (authorities.Count > 1)
             _logger.LogWarning("Kullanici {UserId} birden fazla kurum rolune sahip ({Authorities}); kart reddedildi.", userId, string.Join(", ", authorities.Select(a => a.Name)));
@@ -222,7 +222,7 @@ public partial class OperatorSessionEngine
 
         // reddedilen kart için kamera kaydı alınır
         if (cameraId is Guid denyCameraId)
-            _snapshotQueue.Enqueue(new EntrySnapshotWorkItem(session.Id, denyCameraId, 1, 0, DateTime.UtcNow));
+            _snapshotQueue.Enqueue(new CameraCaptureWorkItem(session.Id, denyCameraId, 1, 0, DateTime.UtcNow));
     }
 
     private async Task UpsertOperatorAsync(OperatorSession session, Guid userId, CardPresentedEvent card, string authorityName, CancellationToken cancellationToken)

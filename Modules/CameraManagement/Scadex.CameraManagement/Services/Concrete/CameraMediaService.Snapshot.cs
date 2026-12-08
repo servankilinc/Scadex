@@ -1,5 +1,5 @@
 ﻿using Microsoft.Extensions.Caching.Distributed;
-using Scadex.CameraManagement.Capture;
+using Scadex.CameraManagement.Model.Dtos.Capture.Queries;
 using Scadex.Core.Utils.ResultPattern;
 using System.Collections.Concurrent;
 

@@ -14,7 +14,7 @@ public sealed class CameraMediaPathAuthorizer : IMediaPathAuthorizer
 
     public CameraMediaPathAuthorizer(ICameraMediaService cameraMediaService) => _cameraMediaService = cameraMediaService;
 
-    public bool CanHandle(string path) => CameraMediaPaths.IsManagedPathName(path);
+    public bool CanHandle(string path) => CameraMediaPaths.IsCamStreamPath(path);
 
     public async Task<bool> AuthorizeAsync(MediaMtxAuthDto request, CancellationToken cancellationToken = default)
     {

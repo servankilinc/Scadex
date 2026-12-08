@@ -5,9 +5,9 @@ using Scadex.Core.Utils;
 using Scadex.DataAccess.UoW;
 using Scadex.Model.Dtos.DeviceCommand.Commands;
 using Scadex.Signalization.DataAccess;
+using Scadex.Signalization.Hubs.Notifiers;
 using Scadex.Signalization.Model.Entities;
 using Scadex.Signalization.Model.Utils;
-using Scadex.Signalization.Realtime;
 using Scadex.Signalization.Runtime;
 using Scadex.Signalization.Services.Abstract;
 using static Scadex.Model.Enums.EntityEnums;
@@ -21,12 +21,11 @@ public partial class OperatorSessionEngine
     private readonly IUnitOfWork _unitOfWork;
     private readonly IDeviceCommandService _commandService;
     private readonly IUserRoleService _userRoleService;
-    private readonly EntrySnapshotQueue _snapshotQueue;
+    private readonly CameraCaptureQueue _snapshotQueue;
     private readonly ILogger<OperatorSessionEngine> _logger;
     private readonly ISignalChannelStateService _signalizationChannelState;
     private readonly ISignalizationNotifier _notifier;
-
-    public OperatorSessionEngine(SignalizationDbContext db, IUnitOfWork unitOfWork, IDeviceCommandService commandService, IUserRoleService userRoleService, EntrySnapshotQueue snapshotQueue, ILogger<OperatorSessionEngine> logger, ISignalChannelStateService signalizationChannelState, ISignalizationNotifier notifier)
+    public OperatorSessionEngine(SignalizationDbContext db, IUnitOfWork unitOfWork, IDeviceCommandService commandService, IUserRoleService userRoleService, CameraCaptureQueue snapshotQueue, ILogger<OperatorSessionEngine> logger, ISignalChannelStateService signalizationChannelState, ISignalizationNotifier notifier)
     {
         _db = db;
         _unitOfWork = unitOfWork;

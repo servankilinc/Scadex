@@ -23,7 +23,7 @@ namespace Scadex.CameraManagement;
 /// </summary>
 public static class CameraManagementModule
 {
-    public const string AppSettingsEnabledKey = "Modules:CameraManagement:Enabled";
+    public const string AppSettingsEnabledKey = "Features:CamStream:Enabled";
 
     public static bool IsEnabled(IConfiguration configuration) => configuration.GetValue<bool>(AppSettingsEnabledKey);
 }
@@ -98,8 +98,6 @@ public static class ServiceRegistration
         services.AddHostedService<ClipCaptureWorker>();
         // MediaMTX'te birikmis canli izleme yollarinin gunluk temizligi (yalnizca cam_).
         services.AddHostedService<MediaPathCleanupWorker>();
-        // Saklama suresi dolmus cekim DOSYALARINI gunluk siler.
-        services.AddHostedService<CaptureRetentionWorker>();
         #endregion
 
         return services;

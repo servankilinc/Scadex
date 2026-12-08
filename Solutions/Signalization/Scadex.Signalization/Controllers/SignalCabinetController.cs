@@ -37,7 +37,7 @@ public class SignalCabinetController : SignalizationControllerBase
 
     /// <summary> Tek yazim yolu; <c>cabinetId</c> route'tan gelir. </summary>
     [HttpPut("{cabinetId:guid}")]
-    [RequirePermission(Permission.ConfigureSystem)]
+    [AuthByPermission(Permission.ConfigureSystem)]
     public async Task<IActionResult> Save(Guid cabinetId, SignalCabinetSaveRequest request, CancellationToken cancellationToken)
     {
         var result = await _service.SaveAsync(cabinetId, request, cancellationToken);
@@ -46,7 +46,7 @@ public class SignalCabinetController : SignalizationControllerBase
 
     /// <summary> Sanal kabin ekranı için gerekli bilgileri sağlar: kabinin durumu (kapilar, siren, aydinlatma, kilitler). </summary>
     [HttpGet("{cabinetId:guid}/live")]
-    [RequirePermission(Permission.SignalVirtualCabinet)]
+    [AuthByPermission(Permission.SignalVirtualCabinet)]
     public async Task<IActionResult> GetLive(Guid cabinetId, CancellationToken cancellationToken)
     {
         var result = await _service.GetLiveAsync(cabinetId, cancellationToken);
@@ -58,7 +58,7 @@ public class SignalCabinetController : SignalizationControllerBase
     /// (<c>ControlOutput</c>) ayrıdır — sanal kabini açma ve yönetme tek izindir (2026-10-14).
     /// </summary>
     [HttpPost("{cabinetId:guid}/command")]
-    [RequirePermission(Permission.SignalVirtualCabinet)]
+    [AuthByPermission(Permission.SignalVirtualCabinet)]
     public async Task<IActionResult> SendCommand(Guid cabinetId, SignalCabinetCommandRequest request, CancellationToken cancellationToken)
     {
         var result = await _service.SendCommandAsync(cabinetId, request, cancellationToken);

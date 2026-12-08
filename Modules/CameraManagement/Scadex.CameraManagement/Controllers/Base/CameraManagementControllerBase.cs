@@ -10,7 +10,7 @@ namespace Scadex.CameraManagement.Controllers.Base;
 
 /// <summary>
 /// Modül controller'ları WebAPI'deki <c>BaseController</c>'ı miras alamaz; aynı ProblemDetails sözleşmesini Core'un <c>GetProblemDetail</c>'i ile kurar.
-/// Taban yalnızca kimlik ister; izin her aksiyonda ayrıca verilir (<c>[RequirePermission]</c>) — <c>[Authorize]</c>'lar VE ile birleşir.
+/// Taban yalnızca kimlik ister; izin her aksiyonda ayrıca verilir (<c>[AuthByPermission]</c>) — <c>[Authorize]</c>'lar VE ile birleşir.
 /// Rate limit: çekirdeğin <see cref="RateLimiterKey.Default"/> politikası. Rota her controller'da ayrıca verilir: uçlar çekirdekteki
 /// adreslerini korur (<c>api/Camera</c>, <c>api/CameraCaptureSetting</c>).
 /// </summary>

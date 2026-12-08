@@ -1,11 +1,11 @@
 using Microsoft.Extensions.Logging;
-using Scadex.Business.Utils.ScadaCommandGateway;
 using Scadex.Core.Utils.ResultPattern;
 using Scadex.Model.Realtime.Events;
 using Scadex.Model.Entities;
 using static Scadex.Model.Enums.EntityEnums;
 using Scadex.Model.Scada.Queries;
 using Scadex.Model.Scada;
+using Scadex.Business.Utils.ScadaGateway;
 
 namespace Scadex.Business.Concrete;
 
@@ -13,7 +13,7 @@ namespace Scadex.Business.Concrete;
 public partial class ChannelEventService
 {
     /// <inheritdoc />
-    public async Task<Result<ScadaSyncResultDto>> SyncFromScadaAsync(Guid automationId, TimeSpan? timeout = null, CancellationToken cancellationToken = default)
+    public async Task<Result<ScadaSyncResultDto>> SyncFromScadaAsync(Guid automationId, CancellationToken cancellationToken = default)
     {
         // 1) Otomasyon ve kartın SCADA yapılandırması
         var automation = await _unitOfWork.Automations.GetAsync(
@@ -34,7 +34,8 @@ public partial class ChannelEventService
 
         // 2) Kart okunur (tüm kanallar). Yeniden deneme yok. Okuma başlamadan önceki an, aradaki yazımları ayırt etmek için (4. adım).
         var readStartedAt = DateTime.UtcNow;
-        var outcome = await _scadaCommandGateway.ReadStatusAsync(card.ScadaBaseUrl, null, timeout ?? IScadaCommandGateway.RequestTimeout(card.ScadaCommandTimeoutMs));
+        var timeOut = TimeSpan.FromMilliseconds(Math.Clamp(card.ScadaCommandTimeoutMs, 5000, 180000)); // min:5sn, max:3dk
+        var outcome = await _scadaCommandGateway.ReadStatusAsync(card.ScadaBaseUrl, null, timeOut);
 
 
         // 3) Canlılık: komuttaki kuralın aynısı — yanıt verdiyse temas, zaman aşımı / bağlantı hatası ise kayıp.

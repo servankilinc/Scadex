@@ -29,7 +29,7 @@ public class CompanyController : BaseController
 
     #region Create
     [HttpPost]
-    [RequirePermission(Permission.ConfigureSystem)]
+    [AuthByPermission(Permission.ConfigureSystem)]
     public async Task<IActionResult> Create(CompanyCreateDto request)
     {
         var result = await _companyService.CreateAsync(request);
@@ -39,7 +39,7 @@ public class CompanyController : BaseController
 
     #region Update
     [HttpPut]
-    [RequirePermission(Permission.ConfigureSystem)]
+    [AuthByPermission(Permission.ConfigureSystem)]
     public async Task<IActionResult> Update(CompanyUpdateDto request)
     {
         var result = await _companyService.UpdateAsync(request);

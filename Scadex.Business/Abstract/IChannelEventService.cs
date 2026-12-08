@@ -29,5 +29,5 @@ public interface IChannelEventService
     /// Verilmezse otomasyonun komut zaman aşımı (<c>IScadaCommandGateway.RequestTimeout</c>, 5 sn – 3 dk). İzleme turu kısa bir süre verir:
     /// worker kaynakları sırayla yoklar, yanıtsız bir kart tüm turu otomasyonun komut süresi kadar bekletmesin.
     /// </param>
-    Task<Result<ScadaSyncResultDto>> SyncFromScadaAsync(Guid automationId, TimeSpan? timeout = null, CancellationToken cancellationToken = default);
+    Task<Result<ScadaSyncResultDto>> SyncFromScadaAsync(Guid automationId, CancellationToken cancellationToken = default);
 }

@@ -23,7 +23,7 @@ public class UserController : BaseController
 
     #region List
     [HttpPost("list/detail")]
-    [RequirePermission(Permission.ManageUsers)]
+    [AuthByPermission(Permission.ManageUsers)]
     public async Task<IActionResult> GetDetailList(DynamicRequest? request = default)
     {
         var result = await _userService.GetDetailListAsync(request);
@@ -32,7 +32,7 @@ public class UserController : BaseController
 
     /// <summary> Kart tanımlama penceresinin listesi: aktif kullanıcılar, yalnızca ad / kullanıcı adı / kart. </summary>
     [HttpGet("card-holders")]
-    [RequirePermission(Permission.ManageAccessCards)]
+    [AuthByPermission(Permission.ManageAccessCards)]
     public async Task<IActionResult> GetCardHolders(CancellationToken cancellationToken)
     {
         var result = await _userService.GetCardHoldersAsync(cancellationToken);
@@ -42,7 +42,7 @@ public class UserController : BaseController
 
     #region Create
     [HttpPost]
-    [RequirePermission(Permission.ManageUsers)]
+    [AuthByPermission(Permission.ManageUsers)]
     public async Task<IActionResult> Create(UserCreateDto request)
     {
         var result = await _userService.CreateAsync(request);
@@ -52,7 +52,7 @@ public class UserController : BaseController
 
     #region Update
     [HttpPut]
-    [RequirePermission(Permission.ManageUsers)]
+    [AuthByPermission(Permission.ManageUsers)]
     public async Task<IActionResult> Update(UserUpdateDto request)
     {
         var result = await _userService.UpdateAsync(request);
@@ -61,7 +61,7 @@ public class UserController : BaseController
 
     /// <summary> Parolayı eskisini sormadan değiştirir (yönetici işlemi); kullanıcının açık oturumları yeniden giriş ister. </summary>
     [HttpPut("{id:guid}/password")]
-    [RequirePermission(Permission.ManageUsers)]
+    [AuthByPermission(Permission.ManageUsers)]
     public async Task<IActionResult> ChangePassword(Guid id, UserPasswordChangeDto request, CancellationToken cancellationToken)
     {
         var result = await _userService.ChangePasswordAsync(id, request, cancellationToken);
@@ -73,7 +73,7 @@ public class UserController : BaseController
     /// ayrı izindir: kartı tanımlayan kişinin kullanıcı oluşturması/rol vermesi gerekmez.
     /// </summary>
     [HttpPut("{id:guid}/identity-card")]
-    [RequirePermission(Permission.ManageAccessCards)]
+    [AuthByPermission(Permission.ManageAccessCards)]
     public async Task<IActionResult> AssignIdentityCard(Guid id, UserIdentityCardAssignDto request)
     {
         var result = await _userService.AssignIdentityCardAsync(id, request);

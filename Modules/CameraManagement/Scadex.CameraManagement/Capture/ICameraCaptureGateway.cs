@@ -1,6 +1,7 @@
 using Scadex.Core.Utils.ResultPattern;
 using Scadex.Business.Utils.CameraProtocolProfile;
 using Scadex.Model.Dtos.Camera.Queries;
+using Scadex.CameraManagement.Model.Dtos.Capture.Queries;
 
 namespace Scadex.CameraManagement.Capture;
 
@@ -16,9 +17,3 @@ public interface ICameraCaptureGateway
     /// <summary> Sessiz olarak <paramref name="outputFullPath"/>'e MP4 olarak yazar; sure dolunca doner. </summary>
     Task<Result> RecordClipAsync(CameraEndpoint camera, string sourceUrl, int durationSec, string outputFullPath, CancellationToken cancellationToken = default);
 }
-
-
-/// <summary>Kameradan alinan tek kare.</summary>
-/// <param name="Content">Ham baytlar — <b>veritabanina YAZILMAZ</b>.</param>
-/// <param name="ContentType">Her zaman <c>image/jpeg</c>.</param>
-public sealed record SnapshotPayload(byte[] Content, string ContentType);

@@ -5,7 +5,7 @@ using Scadex.Business.Utils.OutputPolarity.Abstract;
 using Scadex.Business.Utils.OutputPolarity.Model;
 using Scadex.Business.Utils.Realtime.EventObservers;
 using Scadex.Business.Utils.Realtime.Notifiers;
-using Scadex.Business.Utils.ScadaCommandGateway;
+using Scadex.Business.Utils.ScadaGateway;
 using Scadex.Core.Utils.Pagination;
 using Scadex.Core.Utils.ResultPattern;
 using Scadex.Core.Utils.Validation;
@@ -32,9 +32,9 @@ public partial class ChannelEventService : IChannelEventService
     private readonly IMapper _mapper;
     private readonly IEnumerable<IScadaEventObserver> _observers;
     private readonly IOutputPolarityResolver _polarityResolver;
-    private readonly IScadaCommandGateway _scadaCommandGateway;
+    private readonly IScadaGateway _scadaCommandGateway;
 
-    public ChannelEventService(IUnitOfWork unitOfWork, IValidationService validationService, IAutomationNotifier notifier, IAutomationStatusService automationStatusService, ILogger<ChannelEventService> logger, IMapper mapper, IEnumerable<IScadaEventObserver> observers, IOutputPolarityResolver polarityResolver, IScadaCommandGateway scadaCommandGateway)
+    public ChannelEventService(IUnitOfWork unitOfWork, IValidationService validationService, IAutomationNotifier notifier, IAutomationStatusService automationStatusService, ILogger<ChannelEventService> logger, IMapper mapper, IEnumerable<IScadaEventObserver> observers, IOutputPolarityResolver polarityResolver, IScadaGateway scadaCommandGateway)
     {
         _unitOfWork = unitOfWork;
         _validationService = validationService;

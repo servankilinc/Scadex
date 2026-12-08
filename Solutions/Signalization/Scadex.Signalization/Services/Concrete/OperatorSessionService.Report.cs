@@ -206,7 +206,7 @@ public partial class OperatorSessionService
     /// <summary> Kurum filtresi operatorun kurumunun BUGUNKU adıyla aranir  </summary>
     private async Task<IQueryable<OperatorSession>> FilterByAuthorityAsync(IQueryable<OperatorSession> query, Guid authorityId, CancellationToken cancellationToken)
     {
-        var authorityName = await _db.Authorities.AsNoTracking().Where(a => a.Id == authorityId).Select(a => a.Name).FirstOrDefaultAsync(cancellationToken);
+        var authorityName = await _db.SignalAuthorities.AsNoTracking().Where(a => a.Id == authorityId).Select(a => a.Name).FirstOrDefaultAsync(cancellationToken);
         return authorityName == null ? query.Where(s => false) : query.Where(s => s.Operators!.Any(o => o.AuthorityNameSnapshot == authorityName));
     }
 

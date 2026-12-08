@@ -34,7 +34,7 @@ public class DiagramController : BaseController
     }
 
     [HttpGet("automation/{automationId:guid}")]
-    [RequirePermission(Permission.ViewDiagram)]
+    [AuthByPermission(Permission.ViewDiagram)]
     public async Task<IActionResult> GetAutomationDiagram(Guid automationId, CancellationToken cancellationToken)
     {
         var result = await _diagramService.GetAsync(automationId, cancellationToken);
@@ -43,7 +43,7 @@ public class DiagramController : BaseController
 
     #region Cihaz
     [HttpPost("automation/{automationId:guid}/devices")]
-    [RequirePermission(Permission.EditDiagram)]
+    [AuthByPermission(Permission.EditDiagram)]
     public async Task<IActionResult> CreateDevice(Guid automationId, DeviceCreateRequest request, CancellationToken cancellationToken)
     {
         var result = await _diagramService.CreateDeviceAsync(automationId, request, cancellationToken);
@@ -51,7 +51,7 @@ public class DiagramController : BaseController
     }
 
     [HttpPut("automation/{automationId:guid}/devices/{deviceId:guid}")]
-    [RequirePermission(Permission.EditDiagram)]
+    [AuthByPermission(Permission.EditDiagram)]
     public async Task<IActionResult> UpdateDevice(Guid automationId, Guid deviceId, DeviceUpdateRequest request, CancellationToken cancellationToken)
     {
         var result = await _diagramService.UpdateDeviceAsync(automationId, deviceId, request, cancellationToken);
@@ -63,7 +63,7 @@ public class DiagramController : BaseController
 
     #region Kablo
     [HttpPost("automation/{automationId:guid}/connections")]
-    [RequirePermission(Permission.EditDiagram)]
+    [AuthByPermission(Permission.EditDiagram)]
     public async Task<IActionResult> CreateConnection(Guid automationId, ConnectionCreateRequest request, CancellationToken cancellationToken)
     {
         var result = await _diagramService.CreateConnectionAsync(automationId, request, cancellationToken);
@@ -71,7 +71,7 @@ public class DiagramController : BaseController
     }
 
     [HttpPut("automation/{automationId:guid}/connections/{connectionId:guid}")]
-    [RequirePermission(Permission.EditDiagram)]
+    [AuthByPermission(Permission.EditDiagram)]
     public async Task<IActionResult> UpdateConnection(Guid automationId, Guid connectionId, ConnectionUpdateRequest request, CancellationToken cancellationToken)
     {
         var result = await _diagramService.UpdateConnectionAsync(automationId, connectionId, request, cancellationToken);
@@ -81,7 +81,7 @@ public class DiagramController : BaseController
 
     #region Not
     [HttpPost("automation/{automationId:guid}/annotations")]
-    [RequirePermission(Permission.EditDiagram)]
+    [AuthByPermission(Permission.EditDiagram)]
     public async Task<IActionResult> CreateAnnotation(Guid automationId, DiagramAnnotationCreateRequest request, CancellationToken cancellationToken)
     {
         var result = await _diagramService.CreateAnnotationAsync(automationId, request, cancellationToken);
@@ -89,7 +89,7 @@ public class DiagramController : BaseController
     }
 
     [HttpPut("automation/{automationId:guid}/annotations/{annotationId:guid}")]
-    [RequirePermission(Permission.EditDiagram)]
+    [AuthByPermission(Permission.EditDiagram)]
     public async Task<IActionResult> UpdateAnnotation(Guid automationId, Guid annotationId, DiagramAnnotationUpdateRequest request, CancellationToken cancellationToken)
     {
         var result = await _diagramService.UpdateAnnotationAsync(automationId, annotationId, request, cancellationToken);
@@ -99,7 +99,7 @@ public class DiagramController : BaseController
 
     #region Yerleşim ve silme
     [HttpPut("automation/{automationId:guid}/layout")]
-    [RequirePermission(Permission.EditDiagram)]
+    [AuthByPermission(Permission.EditDiagram)]
     public async Task<IActionResult> UpdateLayout(Guid automationId, DiagramLayoutRequest request, CancellationToken cancellationToken)
     {
         var result = await _diagramService.UpdateLayoutAsync(automationId, request, cancellationToken);
@@ -107,7 +107,7 @@ public class DiagramController : BaseController
     }
 
     [HttpPost("automation/{automationId:guid}/delete")]
-    [RequirePermission(Permission.EditDiagram)]
+    [AuthByPermission(Permission.EditDiagram)]
     public async Task<IActionResult> Delete(Guid automationId, DiagramDeleteRequest request, CancellationToken cancellationToken)
     {
         var result = await _diagramService.DeleteAsync(automationId, request, cancellationToken);

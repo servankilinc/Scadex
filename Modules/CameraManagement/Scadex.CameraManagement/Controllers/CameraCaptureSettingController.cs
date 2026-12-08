@@ -26,7 +26,7 @@ public class CameraCaptureSettingController : CameraManagementControllerBase
     }
 
     [HttpPut]
-    [RequirePermission(Permission.ConfigureSystem)]
+    [AuthByPermission(Permission.ConfigureSystem)]
     public async Task<IActionResult> Update(CameraCaptureSettingUpdateDto request, CancellationToken cancellationToken)
     {
         var result = await _settingService.UpdateAsync(request, cancellationToken);

@@ -6,7 +6,7 @@ namespace Scadex.Signalization.Hubs;
 
 /// <summary>
 /// Sinyalizasyon modulunun canli yayini — <c>/hubs/signalization</c>, yalnizca modul acikken eslenir
-/// (<see cref="ServiceRegistration.MapSignalizationModule"/>). Cekirdegin <c>AutomationHub</c>'i ile ayni kalip.
+/// (<see cref="ServiceRegistration.MapSignalizationHubs"/>). Cekirdegin <c>AutomationHub</c>'i ile ayni kalip.
 /// </summary>
 [Authorize]
 [DisableRateLimiting]

@@ -24,7 +24,7 @@ public class SignalOperatorController : SignalizationControllerBase
 
     /// <summary> Operatörün kartının hangi iç kapıları açacağını belirler — geçiş yetkisi (<c>ManageAccessCards</c>). </summary>
     [HttpPut("{userId:guid}/authority")]
-    [RequirePermission(Permission.ManageAccessCards)]
+    [AuthByPermission(Permission.ManageAccessCards)]
     public async Task<IActionResult> SetAuthority(Guid userId, SignalOperatorAuthorityRequest request, CancellationToken cancellationToken)
     {
         var result = await _service.SetAuthorityAsync(userId, request, cancellationToken);

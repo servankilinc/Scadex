@@ -24,7 +24,7 @@ public class SignalAuthorityController : SignalizationControllerBase
 
     /// <summary> Tam liste; gövdede olmayan kurum pasife alinir. Kurum ↔ rol eşlemesi sistem yapılandırmasıdır. </summary>
     [HttpPut]
-    [RequirePermission(Permission.ConfigureSystem)]
+    [AuthByPermission(Permission.ConfigureSystem)]
     public async Task<IActionResult> Save(SignalAuthoritySaveRequest request, CancellationToken cancellationToken)
     {
         var result = await _service.SaveAsync(request, cancellationToken);

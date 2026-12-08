@@ -39,7 +39,7 @@ public class AutomationController : BaseController
     /// <c>AutomationHub</c>'dan tuvale yayınlanır, yanıt yalnızca özettir. <c>ViewDiagram</c>: sahaya komut gitmez, yalnızca telemetri tazelenir.
     /// </summary>
     [HttpPost("{id:guid}/scada-sync")]
-    [RequirePermission(Permission.ViewDiagram)]
+    [AuthByPermission(Permission.ViewDiagram)]
     public async Task<IActionResult> SyncFromScada(Guid id, CancellationToken cancellationToken)
     {
         var result = await _channelEventService.SyncFromScadaAsync(id, cancellationToken: cancellationToken);
@@ -59,7 +59,7 @@ public class AutomationController : BaseController
     #region Create
     /// <summary> <c>ConfigureSystem</c>: otomasyon SCADA adresini taşır — tüm telemetri ve kumanda o adrese gider. </summary>
     [HttpPost]
-    [RequirePermission(Permission.ConfigureSystem)]
+    [AuthByPermission(Permission.ConfigureSystem)]
     public async Task<IActionResult> Create(AutomationCreateDto request)
     {
         var result = await _automationService.CreateAsync(request);
@@ -70,7 +70,7 @@ public class AutomationController : BaseController
     #region Update
     /// <summary> Düzenleme formunun modeli (SCADA adresi dahil); yalnızca düzenleyebilene açık. </summary>
     [HttpGet("{id:guid}/update")]
-    [RequirePermission(Permission.ConfigureSystem)]
+    [AuthByPermission(Permission.ConfigureSystem)]
     public async Task<IActionResult> Update(Guid id)
     {
         var result = await _automationService.GetUpdateModelAsync(id: id);
@@ -79,7 +79,7 @@ public class AutomationController : BaseController
 
     /// <summary> SCADA adresi ve bakım kararı da buradan yazılır. </summary>
     [HttpPut]
-    [RequirePermission(Permission.ConfigureSystem)]
+    [AuthByPermission(Permission.ConfigureSystem)]
     public async Task<IActionResult> Update(AutomationUpdateDto request)
     {
         var result = await _automationService.UpdateAsync(request);

@@ -60,7 +60,7 @@ public class OperatorSessionController : SignalizationControllerBase
 
     /// <summary> Kabinin son kart okumalari — sanal kabinin kart okuyucusu (sanal kabin izni). </summary>
     [HttpGet("cabinet/{cabinetId:guid}/card-reads")]
-    [RequirePermission(Permission.SignalVirtualCabinet)]
+    [AuthByPermission(Permission.SignalVirtualCabinet)]
     public async Task<IActionResult> GetRecentCardReads(Guid cabinetId, CancellationToken cancellationToken)
     {
         var result = await _service.GetRecentCardReadsAsync(cabinetId, cancellationToken);
